@@ -5,9 +5,17 @@ import Charts
 public struct TripExpensesView: View {
     @Bindable var trip: Trip
     @Environment(\.modelContext) private var modelContext
-    @AppStorage("partner1_name") private var partner1Name: String = "Viajero 1"
-    @AppStorage("partner2_name") private var partner2Name: String = "Viajero 2"
+    @AppStorage("partner_1_profile") private var partner1ProfileData: Data = Data()
+    @AppStorage("partner_2_profile") private var partner2ProfileData: Data = Data()
     @State private var showingAddExpenseSheet: Bool = false
+
+    private var partner1Name: String {
+        (try? JSONDecoder().decode(PartnerProfile.self, from: partner1ProfileData))?.name ?? "Viajero 1"
+    }
+
+    private var partner2Name: String {
+        (try? JSONDecoder().decode(PartnerProfile.self, from: partner2ProfileData))?.name ?? "Viajero 2"
+    }
 
     public init(trip: Trip) {
         self.trip = trip

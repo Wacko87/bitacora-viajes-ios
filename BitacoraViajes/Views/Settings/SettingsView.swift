@@ -5,6 +5,9 @@ public struct SettingsView: View {
     @Query private var allTrips: [Trip]
     @State private var viewModel = ProfileSettingsViewModel()
     @State private var isBiometricsEnabled: Bool = BiometricAuthService.shared.isBiometricsEnabled
+    @State private var backupFile: BackupJSONFile?
+
+    private let privacyPolicyURL = URL(string: "https://github.com/Wacko87/bitacora-viajes-ios/blob/main/PRIVACY.md")!
 
     public init() {}
 
@@ -45,7 +48,7 @@ public struct SettingsView: View {
                 }
 
                 Section("Copia de Seguridad y Bóveda") {
-                    if let backup = VaultBackupService.shared.exportVault(trips: allTrips) {
+                    if let backup = backupFile {
                         ShareLink(
                             item: backup,
                             preview: SharePreview("Copia de Seguridad Bitácora", image: Image(systemName: "archivebox.fill"))
@@ -53,6 +56,9 @@ public struct SettingsView: View {
                             Label("Exportar Bóveda Completa (JSON)", systemImage: "square.and.arrow.up")
                                 .foregroundStyle(Color.amberAccent)
                         }
+                    } else {
+                        Label("Preparando copia de seguridad...", systemImage: "archivebox")
+                            .foregroundStyle(.secondary)
                     }
                 }
 
@@ -74,6 +80,9 @@ public struct SettingsView: View {
                         Spacer()
                         Text("ProMotion 120Hz & Haptics")
                             .foregroundStyle(.secondary)
+                    }
+                    Link(destination: privacyPolicyURL) {
+                        Label("Política de Privacidad", systemImage: "hand.raised.fill")
                     }
                 }
 
@@ -123,6 +132,9 @@ public struct SettingsView: View {
             .navigationTitle("Ajustes")
             .task {
                 await viewModel.loadSettings()
+            }
+            .task(id: allTrips.count) {
+                backupFile = VaultBackupService.shared.exportVault(trips: allTrips)
             }
         }
     }

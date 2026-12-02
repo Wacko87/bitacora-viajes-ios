@@ -50,7 +50,7 @@ public struct VitrinaView: View {
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .font(.system(size: 20))
-                            .foregroundColor(.amberAccent)
+                            .foregroundStyle(Color.amberAccent)
                     }
                 }
             }
@@ -85,7 +85,7 @@ public struct VitrinaView: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
                 .background(isSelected ? Color.amberAccent : Color(uiColor: .secondarySystemGroupedBackground))
-                .foregroundColor(isSelected ? .black : .primary)
+                .foregroundStyle(isSelected ? .black : .primary)
                 .clipShape(Capsule())
         }
     }
@@ -94,13 +94,13 @@ public struct VitrinaView: View {
         VStack(spacing: 12) {
             Image(systemName: "ticket")
                 .font(.system(size: 50))
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .padding(.top, 40)
             Text("Vitrina sin recuerdos")
                 .font(.headline)
             Text("Guarda entradas de museos, billetes de tren panorámico, postales y recuerdos únicos de vuestras aventuras.")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
         }

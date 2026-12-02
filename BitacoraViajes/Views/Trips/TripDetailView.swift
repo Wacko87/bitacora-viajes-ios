@@ -105,7 +105,7 @@ public struct TripDetailView: View {
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
-                        .foregroundColor(.amberAccent)
+                        .foregroundStyle(Color.amberAccent)
                 }
             }
         }
@@ -150,12 +150,12 @@ public struct TripDetailView: View {
                         CountryFlagView(countryCode: trip.countryCode, fontSize: 18)
                         Text([trip.city, trip.countryCode].compactMap { $0 }.joined(separator: ", "))
                             .font(.system(size: 15, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundStyle(.white)
                     }
 
                     Text("\(trip.startDate.formatted(date: .abbreviated, time: .omitted)) — \(trip.endDate.formatted(date: .abbreviated, time: .omitted)) (\(trip.durationInDays) días)")
                         .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(.white.opacity(0.9))
+                        .foregroundStyle(.white.opacity(0.9))
                 }
                 .padding(14)
             }
@@ -166,14 +166,14 @@ public struct TripDetailView: View {
             HStack(spacing: 12) {
                 HStack(spacing: 6) {
                     Image(systemName: "thermometer.sun.fill")
-                        .foregroundColor(.amberAccent)
+                        .foregroundStyle(Color.amberAccent)
                     if let min = trip.tempMin, let max = trip.tempMax {
                         Text("\(Int(min))° a \(Int(max))°C")
                             .font(.system(size: 13, weight: .semibold))
                     } else {
                         Text("Clima no sincronizado")
                             .font(.system(size: 13, weight: .regular))
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
                 }
 
@@ -182,7 +182,7 @@ public struct TripDetailView: View {
                 if let cost = trip.totalCost {
                     HStack(spacing: 4) {
                         Image(systemName: "creditcard.fill")
-                            .foregroundColor(.green)
+                            .foregroundStyle(.green)
                         Text(String(format: "%.0f %@", cost, trip.costCurrency ?? "EUR"))
                             .font(.system(size: 13, weight: .bold))
                     }
@@ -204,7 +204,7 @@ public struct TripDetailView: View {
                 } label: {
                     Label("Añadir Jornada", systemImage: "plus")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(.amberAccent)
+                        .foregroundStyle(Color.amberAccent)
                 }
             }
             .padding(.horizontal)
@@ -214,11 +214,11 @@ public struct TripDetailView: View {
                 VStack(spacing: 8) {
                     Image(systemName: "text.bubble")
                         .font(.system(size: 40))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                         .padding(.top, 20)
                     Text("Aún no habéis escrito crónicas de este viaje")
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             } else {
                 ForEach(sortedLogs) { log in
@@ -229,7 +229,7 @@ public struct TripDetailView: View {
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
                                 .background(Color.amberAccent.opacity(0.2))
-                                .foregroundColor(.amberAccent)
+                                .foregroundStyle(Color.amberAccent)
                                 .clipShape(Capsule())
 
                             if let title = log.title, !title.isEmpty {
@@ -239,7 +239,7 @@ public struct TripDetailView: View {
                             Spacer()
                             Text(log.logDate.formatted(date: .numeric, time: .omitted))
                                 .font(.system(size: 11))
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.secondary)
                         }
 
                         // Partner 1 Bubble
@@ -280,7 +280,7 @@ public struct TripDetailView: View {
                 } label: {
                     Label("Añadir Pieza", systemImage: "plus")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(.amberAccent)
+                        .foregroundStyle(Color.amberAccent)
                 }
             }
             .padding(.horizontal)
@@ -289,7 +289,7 @@ public struct TripDetailView: View {
             if numismatics.isEmpty {
                 Text("No hay piezas numismáticas vinculadas a esta expedición.")
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .padding(.top, 20)
             } else {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
@@ -313,7 +313,7 @@ public struct TripDetailView: View {
                 } label: {
                     Label("Añadir Recuerdo", systemImage: "plus")
                         .font(.system(size: 13, weight: .bold))
-                        .foregroundColor(.amberAccent)
+                        .foregroundStyle(Color.amberAccent)
                 }
             }
             .padding(.horizontal)
@@ -322,7 +322,7 @@ public struct TripDetailView: View {
             if memories.isEmpty {
                 Text("No hay tickets o souvenirs registrados para este viaje.")
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                     .padding(.top, 20)
             } else {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
@@ -343,7 +343,7 @@ public struct TripDetailView: View {
                         .font(.system(size: 14, weight: .bold))
                     Text(summary)
                         .font(.system(size: 14))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
                 .padding()
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -358,19 +358,19 @@ public struct TripDetailView: View {
                 if let cost = trip.totalCost {
                     Text(String(format: "Inversión Total: %.2f %@", cost, trip.costCurrency ?? "EUR"))
                         .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(.amberAccent)
+                        .foregroundStyle(Color.amberAccent)
                 }
 
                 if let inc = trip.inclusions, !inc.isEmpty {
                     Text("Incluye: \(inc)")
                         .font(.system(size: 13))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
 
                 if let notes = trip.costNotes, !notes.isEmpty {
                     Text("Notas: \(notes)")
                         .font(.system(size: 13))
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
             .padding()

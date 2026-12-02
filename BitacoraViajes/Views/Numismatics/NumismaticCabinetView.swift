@@ -59,7 +59,7 @@ public struct NumismaticCabinetView: View {
                     } label: {
                         Image(systemName: "plus.circle.fill")
                             .font(.system(size: 20))
-                            .foregroundColor(.amberAccent)
+                            .foregroundStyle(Color.amberAccent)
                     }
                 }
             }
@@ -92,7 +92,7 @@ public struct NumismaticCabinetView: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
                 .background(isSelected ? Color.amberAccent : Color(uiColor: .secondarySystemGroupedBackground))
-                .foregroundColor(isSelected ? .black : .primary)
+                .foregroundStyle(isSelected ? .black : .primary)
                 .clipShape(Capsule())
         }
     }
@@ -125,7 +125,7 @@ public struct NumismaticCabinetView: View {
                 CountryFlagView(countryCode: countryCode, fontSize: 16)
                 Text(countryName)
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(.primary)
+                    .foregroundStyle(.primary)
             }
 
             ProgressView(value: progress.ratio)
@@ -134,11 +134,11 @@ public struct NumismaticCabinetView: View {
             HStack {
                 Text("\(progress.collected) / \(progress.total) piezas")
                     .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
                 Spacer()
                 Text("\(percent)%")
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundColor(progress.ratio == 1.0 ? .green : .amberAccent)
+                    .foregroundStyle(progress.ratio == 1.0 ? .green : .amberAccent)
             }
         }
         .padding(12)
@@ -152,13 +152,13 @@ public struct NumismaticCabinetView: View {
         VStack(spacing: 12) {
             Image(systemName: "circle.circle")
                 .font(.system(size: 50))
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .padding(.top, 40)
             Text("Gabinete numismático vacío")
                 .font(.headline)
             Text("Pulsa + para registrar vuestras primeras monedas o billetes con giro 3D táctil.")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
         }
