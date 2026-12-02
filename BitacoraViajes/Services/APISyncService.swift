@@ -34,7 +34,7 @@ public actor APISyncService {
     public func saveConfig(_ config: ServerConfig) {
         // Store sensitive token securely in Keychain
         if !config.apiPin.isEmpty {
-            KeychainService.shared.save(key: keychainPinKey, string: config.apiPin)
+            _ = KeychainService.shared.save(key: keychainPinKey, string: config.apiPin)
         } else {
             KeychainService.shared.delete(key: keychainPinKey)
         }
@@ -43,7 +43,7 @@ public actor APISyncService {
         var sanitizedConfig = config
         sanitizedConfig.apiPin = "" // Stripped from UserDefaults
         if !sanitizedConfig.serverURL.isEmpty && !sanitizedConfig.serverURL.lowercased().hasPrefix("https://") {
-            let cleaned = sanitizedConfig.serverURL.replacingOccurrences(of: "http://", with: "")
+            let cleaned = sanitizedConfig.serverURL.replacingOccurrences(of: "http://", with: "", options: .caseInsensitive)
             sanitizedConfig.serverURL = "https://\(cleaned)"
         }
         if let data = try? JSONEncoder().encode(sanitizedConfig) {

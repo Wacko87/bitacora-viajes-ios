@@ -30,12 +30,12 @@ public struct DualChronicleBubbleView: View {
                     .overlay(
                         Text(String(partnerName.prefix(1)).uppercased())
                             .font(.system(size: 11, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundStyle(.white)
                     )
 
                 Text(partnerName)
                     .font(.system(size: 13, weight: .bold))
-                    .foregroundColor(.primary)
+                    .foregroundStyle(.primary)
 
                 Spacer()
 
@@ -44,20 +44,20 @@ public struct DualChronicleBubbleView: View {
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(avatarColor.opacity(0.15))
-                    .foregroundColor(avatarColor)
+                    .foregroundStyle(avatarColor)
                     .clipShape(Capsule())
             }
 
             if let content = notes, !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text(content)
                     .font(.system(size: 14))
-                    .foregroundColor(.primary)
+                    .foregroundStyle(.primary)
                     .lineSpacing(3)
             } else {
                 Text(placeholder)
                     .font(.system(size: 13, weight: .regular))
                     .italic()
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(14)

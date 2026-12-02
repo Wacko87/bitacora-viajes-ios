@@ -20,7 +20,7 @@ public struct TripBookExportView: View {
             VStack {
                 if let data = pdfData, let document = PDFDocument(data: data) {
                     PDFKitRepresentedView(document: document)
-                        .edgesIgnoringSafeArea(.bottom)
+                        .ignoresSafeArea(edges: .bottom)
                 } else {
                     ProgressView("Maquetando Libro Editorial de Viaje...")
                         .padding()

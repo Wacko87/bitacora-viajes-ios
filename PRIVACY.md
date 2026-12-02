@@ -15,7 +15,7 @@
 - **Zero Third-Party Trackers**: We do not integrate third-party advertising SDKs, behavioral tracking suites, or monetized analytics platforms.
 
 ## 3. Data Deletion
-Since all data is held locally on your iOS device or within your private personal iCloud container, you retain full control. Removing the app or wiping app data permanently deletes all records from your device.
+Since all data is held locally on your iOS device within the application sandbox, you retain full control. Removing the app or wiping app data permanently deletes all records from your device.
 
 ## Contact
 If you have questions regarding this privacy policy or your data rights, please contact the developer via GitHub: [https://github.com/Wacko87/bitacora-viajes-ios](https://github.com/Wacko87/bitacora-viajes-ios).

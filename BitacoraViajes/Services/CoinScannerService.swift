@@ -3,7 +3,7 @@ import Vision
 import CoreImage
 import CoreImage.CIFilterBuiltins
 
-public final class CoinScannerService: @unchecked Sendable {
+public final class CoinScannerService: Sendable {
     public static let shared = CoinScannerService()
 
     private let ciContext = CIContext()
@@ -28,22 +28,16 @@ public final class CoinScannerService: @unchecked Sendable {
         
         guard let croppedCG = cgImage.cropping(to: cropRect) else { return nil }
         
-        // Create radial mask or circular clipping
-        UIGraphicsBeginImageContextWithOptions(CGSize(width: minDimension, height: minDimension), false, image.scale)
-        guard let context = UIGraphicsGetCurrentContext() else {
-            UIGraphicsEndImageContext()
-            return UIImage(cgImage: croppedCG)
-        }
-        
         let bounds = CGRect(x: 0, y: 0, width: minDimension, height: minDimension)
-        context.addEllipse(in: bounds)
-        context.clip()
-        
-        UIImage(cgImage: croppedCG).draw(in: bounds)
-        let circularImage = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        
-        return circularImage ?? UIImage(cgImage: croppedCG)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: bounds.size, format: format)
+        return renderer.image { rendererContext in
+            rendererContext.cgContext.addEllipse(in: bounds)
+            rendererContext.cgContext.clip()
+            UIImage(cgImage: croppedCG).draw(in: bounds)
+        }
     }
 
     /// Enhances metal relief and edge sharpness for numismatic preservation
