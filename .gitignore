@@ -32,3 +32,10 @@ Secrets.swift
 # AI Agent Tooling & Local Obsidian Links
 .agents/
 Apps Xcode
+
+# Privacy & Local Tooling
+AGENTS.md
+GEMINI.md
+gemini.md
+Secrets.xcconfig
+*.ipa
