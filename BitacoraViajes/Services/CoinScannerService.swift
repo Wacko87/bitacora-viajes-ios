@@ -3,7 +3,8 @@ import Vision
 import CoreImage
 import CoreImage.CIFilterBuiltins
 
-public final class CoinScannerService: Sendable {
+// CIContext is thread-safe for concurrent rendering; @unchecked Sendable avoids Swift 6 false positive
+public final class CoinScannerService: @unchecked Sendable {
     public static let shared = CoinScannerService()
 
     private let ciContext = CIContext()
