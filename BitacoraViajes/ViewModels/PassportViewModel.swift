@@ -25,7 +25,16 @@ public final class PassportViewModel {
         let coins = artifacts.filter { $0.category == .coin }.count
         let banknotes = artifacts.filter { $0.category == .banknote }.count
         let memories = artifacts.filter { !$0.category.isNumismatic }.count
-        let totalInvestment = trips.compactMap { $0.totalCost }.reduce(0, +)
+        let totalInvestment = trips.reduce(0.0) { partial, trip in
+            if !trip.expenses.isEmpty {
+                return partial + trip.expenses.reduce(0.0) { $0 + $1.amountInEUR }
+            }
+            let currency = (trip.costCurrency ?? "EUR").uppercased()
+            if currency == "EUR", let cost = trip.totalCost {
+                return partial + cost
+            }
+            return partial
+        }
 
         return PassportMetrics(
             totalTrips: trips.count,

@@ -49,14 +49,34 @@ public actor WeatherService {
 
         let (lat, lon) = await resolveCoordinates(city: city, countryCode: countryCode)
 
-        // If trip is in the past, use archive-api; if current/future, use forecast
-        let isPast = endDate < Date()
-        let baseUrl = isPast
+        // If trip ended before today, use archive-api; otherwise use forecast
+        let startOfToday = Calendar.current.startOfDay(for: Date())
+        let isPast = endDate < startOfToday
+        let primaryUrl = isPast
             ? "https://archive-api.open-meteo.com/v1/archive"
             : "https://api.open-meteo.com/v1/forecast"
+        let fallbackUrl = isPast
+            ? "https://api.open-meteo.com/v1/forecast"
+            : "https://archive-api.open-meteo.com/v1/archive"
 
+        if let result = await queryOpenMeteo(baseUrl: primaryUrl, lat: lat, lon: lon, startStr: startStr, endStr: endStr),
+           result.tempMin != nil || result.tempMax != nil {
+            cache[cacheKey] = result
+            return result
+        }
+
+        if let fallbackResult = await queryOpenMeteo(baseUrl: fallbackUrl, lat: lat, lon: lon, startStr: startStr, endStr: endStr),
+           fallbackResult.tempMin != nil || fallbackResult.tempMax != nil {
+            cache[cacheKey] = fallbackResult
+            return fallbackResult
+        }
+
+        return WeatherResult(tempMin: nil, tempMax: nil)
+    }
+
+    private func queryOpenMeteo(baseUrl: String, lat: Double, lon: Double, startStr: String, endStr: String) async -> WeatherResult? {
         guard var components = URLComponents(string: baseUrl) else {
-            return WeatherResult(tempMin: nil, tempMax: nil)
+            return nil
         }
 
         components.queryItems = [
@@ -69,13 +89,13 @@ public actor WeatherService {
         ]
 
         guard let url = components.url else {
-            return WeatherResult(tempMin: nil, tempMax: nil)
+            return nil
         }
 
         do {
             let (data, response) = try await URLSession.shared.data(from: url)
             guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-                return WeatherResult(tempMin: nil, tempMax: nil)
+                return nil
             }
 
             struct OpenMeteoResponse: Codable {
@@ -93,14 +113,12 @@ public actor WeatherService {
             let overallMin = minTemps.min()
             let overallMax = maxTemps.max()
 
-            let result = WeatherResult(
-                tempMin: overallMin != nil ? round(overallMin! * 10) / 10 : nil,
-                tempMax: overallMax != nil ? round(overallMax! * 10) / 10 : nil
+            return WeatherResult(
+                tempMin: overallMin.map { round($0 * 10) / 10 },
+                tempMax: overallMax.map { round($0 * 10) / 10 }
             )
-            cache[cacheKey] = result
-            return result
         } catch {
-            return WeatherResult(tempMin: nil, tempMax: nil)
+            return nil
         }
     }
 

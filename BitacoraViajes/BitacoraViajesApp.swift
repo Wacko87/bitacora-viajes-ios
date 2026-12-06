@@ -5,6 +5,7 @@ import TipKit
 @main
 struct BitacoraViajesApp: App {
     let container: ModelContainer
+    let storageFallbackMessage: String?
 
     init() {
         try? Tips.configure([
@@ -12,30 +13,33 @@ struct BitacoraViajesApp: App {
             .datastoreLocation(.applicationDefault)
         ])
 
+        let schema = Schema([
+            Trip.self,
+            TripLog.self,
+            Artifact.self,
+            TripPhoto.self,
+            TripExpense.self
+        ])
+
         do {
-            let schema = Schema([
-                Trip.self,
-                TripLog.self,
-                Artifact.self,
-                TripPhoto.self,
-                TripExpense.self
-            ])
-            // Try configuring with CloudKit automatic synchronization first
-            let cloudConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false, cloudKitDatabase: .automatic)
-            if let cloudContainer = try? ModelContainer(for: schema, configurations: [cloudConfig]) {
-                self.container = cloudContainer
-            } else {
-                let localConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-                self.container = try ModelContainer(for: schema, configurations: [localConfig])
-            }
+            let localConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false, cloudKitDatabase: .none)
+            self.container = try ModelContainer(for: schema, configurations: [localConfig])
+            self.storageFallbackMessage = nil
         } catch {
-            fatalError("Could not initialize SwiftData ModelContainer: \(error.localizedDescription)")
+            // Fallback seguro en memoria si falla el almacenamiento persistente para evitar crash en arranque
+            let memoryConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+            if let fallback = try? ModelContainer(for: schema, configurations: [memoryConfig]) {
+                self.container = fallback
+                self.storageFallbackMessage = "No se pudo abrir la base de datos local (\(error.localizedDescription)). Modo temporal activo."
+            } else {
+                fatalError("Could not initialize fallback SwiftData ModelContainer: \(error.localizedDescription)")
+            }
         }
     }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(storageWarning: storageFallbackMessage)
         }
         .modelContainer(container)
     }

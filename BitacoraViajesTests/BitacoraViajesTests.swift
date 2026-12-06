@@ -141,4 +141,26 @@ struct BitacoraViajesTests {
         let corruptPayload = parseAmount("free-money-not-a-number")
         #expect(corruptPayload == nil)
     }
+
+    @Test func testInvalidCoinImageReturnsNil() {
+        let corruptData = Data("not-an-image".utf8)
+        let result = ImageOptimizerService.shared.downsampleCoinPNG(imageData: corruptData)
+        #expect(result == nil)
+    }
+
+    @Test @MainActor func testVaultBackupIncludesExpenses() throws {
+        let trip = Trip(title: "Viaje de Prueba", countryCode: "ES", totalCost: 200.0)
+        let expense = TripExpense(title: "Hotel", amount: 120.0, currencyCode: "EUR", trip: trip)
+        trip.expenses.append(expense)
+
+        let backup = VaultBackupService.shared.exportVault(trips: [trip])
+        #expect(backup != nil)
+
+        if let data = backup?.data {
+            let decoded = try JSONDecoder().decode(VaultBackupPayload.self, from: data)
+            #expect(decoded.trips.count == 1)
+            #expect(decoded.trips.first?.expenses.count == 1)
+            #expect(decoded.trips.first?.expenses.first?.title == "Hotel")
+        }
+    }
 }

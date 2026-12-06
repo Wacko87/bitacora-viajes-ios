@@ -41,6 +41,17 @@ public final class BiometricAuthService {
         }
     }
 
+    public var biometricSystemImage: String {
+        let context = LAContext()
+        _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+        switch context.biometryType {
+        case .faceID: return "faceid"
+        case .touchID: return "touchid"
+        case .opticID: return "opticid"
+        default: return "lock.fill"
+        }
+    }
+
     public func authenticate() async -> Bool {
         guard isBiometricsEnabled else {
             logger.debug("Biometric check skipped (protection is disabled)")

@@ -123,7 +123,7 @@ public struct TripDetailView: View {
     private var headerBanner: some View {
         VStack(alignment: .leading, spacing: 12) {
             ZStack(alignment: .bottomLeading) {
-                if let data = trip.coverImageData, let uiImage = UIImage(data: data) {
+                if let uiImage = ImageCache.shared.image(for: trip.coverImageData, cacheKey: "trip_cover_\(trip.id.uuidString)") {
                     Image(uiImage: uiImage)
                         .resizable()
                         .scaledToFill()

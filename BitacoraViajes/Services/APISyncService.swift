@@ -85,10 +85,16 @@ public actor APISyncService {
 
         do {
             let (_, response) = try await URLSession.shared.data(for: request)
-            if let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) || http.statusCode == 401 {
-                return (true, "Servidor detectado correctamente")
+            if let http = response as? HTTPURLResponse {
+                if (200...299).contains(http.statusCode) {
+                    return (true, "Servidor detectado y autenticado correctamente")
+                }
+                if http.statusCode == 401 || http.statusCode == 403 {
+                    return (false, "PIN o token rechazado por el servidor (HTTP \(http.statusCode))")
+                }
+                return (false, "El servidor respondió con código inesperado (HTTP \(http.statusCode))")
             }
-            return (false, "El servidor respondió con código inesperado")
+            return (false, "Respuesta no válida del servidor")
         } catch {
             return (false, "Error al conectar: \(error.localizedDescription)")
         }

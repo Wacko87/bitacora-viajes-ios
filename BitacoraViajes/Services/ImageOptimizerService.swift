@@ -14,33 +14,21 @@ public final class ImageOptimizerService: Sendable {
     ///   - compressionQuality: JPEG compression level (0.80 - 0.88 recommended for high fidelity).
     /// - Returns: Optimized, downsampled Data.
     public func downsample(imageData: Data, maxDimension: CGFloat = 1920, compressionQuality: CGFloat = 0.85) -> Data? {
-        // Punto 16: Límite estricto de tamaño de archivo (máx 30 MB)
-        guard imageData.count <= Self.maxRawByteSize else {
+        guard let downsampledImage = downsampleCGImage(from: imageData, maxDimension: maxDimension) else {
             return nil
         }
-
-        let imageSourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
-        guard let imageSource = CGImageSourceCreateWithData(imageData as CFData, imageSourceOptions) else {
-            return nil
-        }
-
-        let downsampleOptions: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceShouldCacheImmediately: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxDimension
-        ]
-
-        guard let downsampledImage = CGImageSourceCreateThumbnailAtIndex(imageSource, 0, downsampleOptions as CFDictionary) else {
-            return nil
-        }
-
-        let uiImage = UIImage(cgImage: downsampledImage)
-        return uiImage.jpegData(compressionQuality: compressionQuality)
+        return UIImage(cgImage: downsampledImage).jpegData(compressionQuality: compressionQuality)
     }
 
     /// Optimized downsampling specifically for circular coins preserving PNG alpha transparency
     public func downsampleCoinPNG(imageData: Data, maxDimension: CGFloat = 600) -> Data? {
+        guard let downsampledImage = downsampleCGImage(from: imageData, maxDimension: maxDimension) else {
+            return nil
+        }
+        return UIImage(cgImage: downsampledImage).pngData()
+    }
+
+    private func downsampleCGImage(from imageData: Data, maxDimension: CGFloat) -> CGImage? {
         // Punto 16: Límite estricto de tamaño de archivo (máx 30 MB)
         guard imageData.count <= Self.maxRawByteSize else {
             return nil
@@ -48,7 +36,7 @@ public final class ImageOptimizerService: Sendable {
 
         let imageSourceOptions = [kCGImageSourceShouldCache: false] as CFDictionary
         guard let imageSource = CGImageSourceCreateWithData(imageData as CFData, imageSourceOptions) else {
-            return imageData
+            return nil
         }
 
         let downsampleOptions: [CFString: Any] = [
@@ -58,10 +46,6 @@ public final class ImageOptimizerService: Sendable {
             kCGImageSourceThumbnailMaxPixelSize: maxDimension
         ]
 
-        guard let downsampledImage = CGImageSourceCreateThumbnailAtIndex(imageSource, 0, downsampleOptions as CFDictionary) else {
-            return imageData
-        }
-
-        return UIImage(cgImage: downsampledImage).pngData()
+        return CGImageSourceCreateThumbnailAtIndex(imageSource, 0, downsampleOptions as CFDictionary)
     }
 }

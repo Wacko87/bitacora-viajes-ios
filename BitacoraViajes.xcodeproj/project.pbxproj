@@ -51,6 +51,7 @@
 		C71066D7335001073242F474 /* Trip.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE6494C79BBA6E757278BB17 /* Trip.swift */; };
 		D6CA1B375423DFF82A98C987 /* Tips.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8F7B9BD2C5A357DC6CC9167 /* Tips.swift */; };
 		D72EBA9AE16E8ACB88B1DA98 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B82691A7E379ADDF75889E0D /* Localizable.xcstrings */; };
+		D7A150D9B04E26EA391A0776 /* ImageCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F616C38D2A3CD5C9264D588 /* ImageCache.swift */; };
 		D9E3D83E6129FCCF3CC20409 /* PDFExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 737642277AEAB08BFD14840B /* PDFExportService.swift */; };
 		E54CBD9DB501C55C31CE1081 /* VitrinaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66E3BE410016FAFDDD644BB5 /* VitrinaView.swift */; };
 		EC4F7A6B70FB7C643712A839 /* DualChronicleBubbleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A160B5C2B69CA23E2F132AE6 /* DualChronicleBubbleView.swift */; };
@@ -78,6 +79,7 @@
 		155C5F46771DEF72EEEDFA10 /* StatCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatCardView.swift; sourceTree = "<group>"; };
 		17EA811BA4590A12D2AB24AC /* TripLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripLog.swift; sourceTree = "<group>"; };
 		1F19B619E6085AD9670A1DBD /* TripsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripsListView.swift; sourceTree = "<group>"; };
+		1F616C38D2A3CD5C9264D588 /* ImageCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCache.swift; sourceTree = "<group>"; };
 		2CEB4B8D51BA9AD72A4FF195 /* TripsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripsViewModel.swift; sourceTree = "<group>"; };
 		2CED746396694D9917DA382C /* TripActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripActivityAttributes.swift; sourceTree = "<group>"; };
 		2F7B8BF11434CFFC5E87432E /* BiometricAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricAuthService.swift; sourceTree = "<group>"; };
@@ -289,6 +291,7 @@
 				2F7B8BF11434CFFC5E87432E /* BiometricAuthService.swift */,
 				03F9430B0E799CE1CDCB1DC7 /* CoinScannerService.swift */,
 				7C1BD82A8F7946453C79D78D /* HapticManager.swift */,
+				1F616C38D2A3CD5C9264D588 /* ImageCache.swift */,
 				3C45442BD6506FE095151EBC /* ImageOptimizerService.swift */,
 				5B9F2A4340760C4B441271C1 /* KeychainService.swift */,
 				737642277AEAB08BFD14840B /* PDFExportService.swift */,
@@ -445,6 +448,7 @@
 				4E28A5E1A4E6BED013D07E28 /* CountryPickerView.swift in Sources */,
 				EC4F7A6B70FB7C643712A839 /* DualChronicleBubbleView.swift in Sources */,
 				C19F00FD486407A32ED8BC22 /* HapticManager.swift in Sources */,
+				D7A150D9B04E26EA391A0776 /* ImageCache.swift in Sources */,
 				63F6D0F8705788E914C3A58F /* ImageOptimizerService.swift in Sources */,
 				434112456E8EE6C9AE56D0FE /* KeychainService.swift in Sources */,
 				17C417CD8E6EC4DD17BDECB2 /* NumismaticCabinetView.swift in Sources */,

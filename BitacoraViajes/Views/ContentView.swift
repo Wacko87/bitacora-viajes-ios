@@ -9,13 +9,34 @@ public struct ContentView: View {
     @AppStorage("selected_tab_index") private var selectedTab: Int = 0
     @State private var showingOnboarding: Bool = false
     @State private var isUnlocked: Bool = !BiometricAuthService.shared.isBiometricsEnabled
+    @State private var isAuthenticating: Bool = false
+    @State private var didCancelAuthentication: Bool = false
 
-    public init() {}
+    private let storageWarning: String?
+
+    public init(storageWarning: String? = nil) {
+        self.storageWarning = storageWarning
+    }
 
     public var body: some View {
         Group {
             if isUnlocked {
-                mainTabView
+                VStack(spacing: 0) {
+                    if let storageWarning {
+                        HStack(spacing: 8) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.yellow)
+                            Text(storageWarning)
+                                .font(.caption)
+                                .lineLimit(2)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.orange.opacity(0.18))
+                    }
+                    mainTabView
+                }
             } else {
                 lockScreenView
             }
@@ -25,7 +46,7 @@ public struct ContentView: View {
             if !hasCompletedOnboarding {
                 showingOnboarding = true
             }
-            if BiometricAuthService.shared.isBiometricsEnabled {
+            if BiometricAuthService.shared.isBiometricsEnabled && !isUnlocked {
                 await authenticate()
             }
         }
@@ -35,7 +56,8 @@ public struct ContentView: View {
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .background && BiometricAuthService.shared.isBiometricsEnabled {
                 isUnlocked = false
-            } else if newPhase == .active && !isUnlocked && BiometricAuthService.shared.isBiometricsEnabled {
+                didCancelAuthentication = false
+            } else if newPhase == .active && !isUnlocked && !didCancelAuthentication && BiometricAuthService.shared.isBiometricsEnabled {
                 Task { await authenticate() }
             }
         }
@@ -96,9 +118,10 @@ public struct ContentView: View {
             }
 
             Button {
+                didCancelAuthentication = false
                 Task { await authenticate() }
             } label: {
-                Label("Desbloquear con \(BiometricAuthService.shared.biometricTypeString)", systemImage: "faceid")
+                Label("Desbloquear con \(BiometricAuthService.shared.biometricTypeString)", systemImage: BiometricAuthService.shared.biometricSystemImage)
                     .font(.system(size: 16, weight: .bold))
                     .padding(.horizontal, 24)
                     .padding(.vertical, 12)
@@ -106,6 +129,7 @@ public struct ContentView: View {
                     .foregroundStyle(.black)
                     .clipShape(Capsule())
             }
+            .accessibilityLabel("Desbloquear con \(BiometricAuthService.shared.biometricTypeString)")
 
             Spacer()
         }
@@ -114,12 +138,19 @@ public struct ContentView: View {
     }
 
     private func authenticate() async {
+        guard !isAuthenticating, !isUnlocked else { return }
+        isAuthenticating = true
+        defer { isAuthenticating = false }
+
         let success = await BiometricAuthService.shared.authenticate()
         if success {
+            didCancelAuthentication = false
             HapticManager.shared.notification(.success)
             withAnimation(.easeInOut(duration: 0.25)) {
                 isUnlocked = true
             }
+        } else {
+            didCancelAuthentication = true
         }
     }
 }

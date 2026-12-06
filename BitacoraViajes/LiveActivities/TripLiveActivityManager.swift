@@ -1,8 +1,10 @@
 import Foundation
 import ActivityKit
+import OSLog
 
 public final class TripLiveActivityManager: Sendable {
     public static let shared = TripLiveActivityManager()
+    private static let logger = Logger(subsystem: "com.bitacoraviajes.app", category: "LiveActivity")
 
     private init() {}
 
@@ -46,7 +48,7 @@ public final class TripLiveActivityManager: Sendable {
                 pushType: nil
             )
         } catch {
-            print("Failed to start Trip Live Activity: \(error.localizedDescription)")
+            Self.logger.error("Failed to start Trip Live Activity: \(error.localizedDescription)")
         }
     }
 

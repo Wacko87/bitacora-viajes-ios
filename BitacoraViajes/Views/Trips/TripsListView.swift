@@ -126,7 +126,7 @@ public struct TripCardView: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topTrailing) {
-                if let data = trip.coverImageData, let uiImage = UIImage(data: data) {
+                if let uiImage = ImageCache.shared.image(for: trip.coverImageData, cacheKey: "trip_cover_\(trip.id.uuidString)") {
                     Image(uiImage: uiImage)
                         .resizable()
                         .scaledToFill()

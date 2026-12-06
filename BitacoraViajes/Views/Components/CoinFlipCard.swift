@@ -83,7 +83,7 @@ public struct CoinFlipCard: View {
     @ViewBuilder
     private var frontView: some View {
         ZStack {
-            if let data = artifact.imageFrontData, let uiImage = UIImage(data: data) {
+            if let uiImage = ImageCache.shared.image(for: artifact.imageFrontData, cacheKey: "art_front_\(artifact.id.uuidString)") {
                 if artifact.category == .coin {
                     Image(uiImage: uiImage)
                         .resizable()
@@ -108,7 +108,7 @@ public struct CoinFlipCard: View {
     @ViewBuilder
     private var backView: some View {
         ZStack {
-            if let data = artifact.imageBackData, let uiImage = UIImage(data: data) {
+            if let uiImage = ImageCache.shared.image(for: artifact.imageBackData, cacheKey: "art_back_\(artifact.id.uuidString)") {
                 if artifact.category == .coin {
                     Image(uiImage: uiImage)
                         .resizable()

@@ -3,6 +3,19 @@ import SwiftData
 import SwiftUI
 
 public struct VaultBackupPayload: Codable, Sendable {
+    public struct ExportedExpense: Codable, Sendable {
+        public let id: String
+        public let title: String
+        public let amount: Double
+        public let currencyCode: String
+        public let exchangeRateToEUR: Double
+        public let category: String
+        public let paidByPartnerIndex: Int
+        public let split: String
+        public let date: String
+        public let notes: String?
+    }
+
     public struct ExportedTrip: Codable, Sendable {
         public let id: String
         public let title: String
@@ -16,6 +29,7 @@ public struct VaultBackupPayload: Codable, Sendable {
         public let costCurrency: String?
         public let logs: [ExportedLog]
         public let artifacts: [ExportedArtifact]
+        public let expenses: [ExportedExpense]
     }
 
     public struct ExportedLog: Codable, Sendable {
@@ -91,6 +105,21 @@ public final class VaultBackupService {
                 )
             }
 
+            let expenses = trip.expenses.map { exp in
+                VaultBackupPayload.ExportedExpense(
+                    id: exp.id.uuidString,
+                    title: exp.title,
+                    amount: exp.amount,
+                    currencyCode: exp.currencyCode,
+                    exchangeRateToEUR: exp.exchangeRateToEUR,
+                    category: exp.categoryRaw,
+                    paidByPartnerIndex: exp.paidByPartnerIndex,
+                    split: exp.splitRaw,
+                    date: formatter.string(from: exp.date),
+                    notes: exp.notes
+                )
+            }
+
             return VaultBackupPayload.ExportedTrip(
                 id: trip.id.uuidString,
                 title: trip.title,
@@ -103,13 +132,15 @@ public final class VaultBackupService {
                 totalCost: trip.totalCost,
                 costCurrency: trip.costCurrency,
                 logs: logs,
-                artifacts: artifacts
+                artifacts: artifacts,
+                expenses: expenses
             )
         }
 
+        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.2"
         let payload = VaultBackupPayload(
             exportedAt: formatter.string(from: Date()),
-            appVersion: "1.0.0",
+            appVersion: appVersion,
             trips: exportedTrips
         )
 

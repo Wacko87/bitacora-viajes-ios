@@ -46,8 +46,10 @@ public final class TripsViewModel {
             endDate: trip.endDate
         )
 
-        trip.tempMin = result.tempMin
-        trip.tempMax = result.tempMax
-        trip.updatedAt = Date()
+        if result.tempMin != nil || result.tempMax != nil {
+            trip.tempMin = result.tempMin
+            trip.tempMax = result.tempMax
+            trip.updatedAt = Date()
+        }
     }
 }

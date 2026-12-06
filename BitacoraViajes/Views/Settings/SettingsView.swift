@@ -6,6 +6,13 @@ public struct SettingsView: View {
     @State private var viewModel = ProfileSettingsViewModel()
     @State private var isBiometricsEnabled: Bool = BiometricAuthService.shared.isBiometricsEnabled
     @State private var backupFile: BackupJSONFile?
+    @State private var serverSaveTask: Task<Void, Never>?
+
+    private var appVersionLabel: String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.2"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "3"
+        return "\(version) (\(build))"
+    }
 
     private let privacyPolicyURL = URL(string: "https://github.com/Wacko87/bitacora-viajes-ios/blob/main/PRIVACY.md")!
 
@@ -66,7 +73,7 @@ public struct SettingsView: View {
                     HStack {
                         Text("Versión")
                         Spacer()
-                        Text("1.0.0 (Nativa iOS)")
+                        Text(appVersionLabel)
                             .foregroundStyle(.secondary)
                     }
                     HStack {
@@ -103,12 +110,12 @@ public struct SettingsView: View {
                                 .textInputAutocapitalization(.never)
                                 .keyboardType(.URL)
                                 .onChange(of: viewModel.serverConfig.serverURL) { _, _ in
-                                    Task { await viewModel.saveServerConfig() }
+                                    scheduleServerConfigSave()
                                 }
 
                             SecureField("PIN de Acceso / Token", text: $viewModel.serverConfig.apiPin)
                                 .onChange(of: viewModel.serverConfig.apiPin) { _, _ in
-                                    Task { await viewModel.saveServerConfig() }
+                                    scheduleServerConfigSave()
                                 }
 
                             Button {
@@ -132,10 +139,20 @@ public struct SettingsView: View {
             .navigationTitle("Ajustes")
             .task {
                 await viewModel.loadSettings()
-            }
-            .task(id: allTrips.count) {
                 backupFile = VaultBackupService.shared.exportVault(trips: allTrips)
             }
+            .onChange(of: allTrips.count) { _, _ in
+                backupFile = VaultBackupService.shared.exportVault(trips: allTrips)
+            }
+        }
+    }
+
+    private func scheduleServerConfigSave() {
+        serverSaveTask?.cancel()
+        serverSaveTask = Task {
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            await viewModel.saveServerConfig()
         }
     }
 }
