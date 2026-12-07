@@ -1,0 +1,96 @@
+import Foundation
+
+public struct ServerConfig: Codable, Sendable {
+    public var serverURL: String
+    public var apiPin: String
+    public var isEnabled: Bool
+
+    public init(serverURL: String = "", apiPin: String = "", isEnabled: Bool = false) {
+        self.serverURL = serverURL
+        self.apiPin = apiPin
+        self.isEnabled = isEnabled
+    }
+}
+
+public actor APISyncService {
+    public static let shared = APISyncService()
+
+    private let configKey = "bitacora_server_config"
+    private let keychainPinKey = "bitacora_server_api_pin"
+    private var lastConnectionAttempt: Date?
+
+    private init() {}
+
+    public func loadConfig() -> ServerConfig {
+        let securePin = KeychainService.shared.loadString(key: keychainPinKey) ?? ""
+        guard let data = UserDefaults.standard.data(forKey: configKey),
+              var config = try? JSONDecoder().decode(ServerConfig.self, from: data) else {
+            return ServerConfig(serverURL: "", apiPin: securePin, isEnabled: false)
+        }
+        config.apiPin = securePin
+        return config
+    }
+
+    public func saveConfig(_ config: ServerConfig) {
+        // Store sensitive token securely in Keychain
+        if !config.apiPin.isEmpty {
+            KeychainService.shared.save(key: keychainPinKey, string: config.apiPin)
+        } else {
+            KeychainService.shared.delete(key: keychainPinKey)
+        }
+
+        // Store non-sensitive metadata in UserDefaults with sanitized PIN and enforced HTTPS
+        var sanitizedConfig = config
+        sanitizedConfig.apiPin = "" // Stripped from UserDefaults
+        if !sanitizedConfig.serverURL.isEmpty && !sanitizedConfig.serverURL.lowercased().hasPrefix("https://") {
+            let cleaned = sanitizedConfig.serverURL.replacingOccurrences(of: "http://", with: "")
+            sanitizedConfig.serverURL = "https://\(cleaned)"
+        }
+        if let data = try? JSONEncoder().encode(sanitizedConfig) {
+            UserDefaults.standard.set(data, forKey: configKey)
+        }
+    }
+
+    // Punto 19: Rate Limiting / Throttling (cooldown de 2 segundos entre intentos de conexión)
+    public func checkRateLimit() -> (allowed: Bool, message: String) {
+        let now = Date()
+        if let last = lastConnectionAttempt, now.timeIntervalSince(last) < 2.0 {
+            return (false, "Límite de intentos: Por seguridad, espera 2 segundos antes de volver a probar la conexión.")
+        }
+        lastConnectionAttempt = now
+        return (true, "")
+    }
+
+    public func testConnection(url: String, pin: String) async -> (success: Bool, message: String) {
+        // Punto 18: HTTPS obligatorio (validación de esquema seguro antes de procesar)
+        let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let server = URL(string: trimmed),
+              let scheme = server.scheme?.lowercased(),
+              scheme == "https" else {
+            return (false, "Seguridad HTTPS obligatoria: Solo se admiten conexiones seguras que comiencen con 'https://'")
+        }
+
+        let rateCheck = checkRateLimit()
+        if !rateCheck.allowed {
+            return (false, rateCheck.message)
+        }
+
+        let pingURL = server.appendingPathComponent("api/auth/status")
+        var request = URLRequest(url: pingURL)
+        request.httpMethod = "GET"
+        request.timeoutInterval = 5.0
+        if !pin.isEmpty {
+            request.addValue("Bearer \(pin)", forHTTPHeaderField: "Authorization")
+        }
+
+        do {
+            let (_, response) = try await URLSession.shared.data(for: request)
+            if let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) || http.statusCode == 401 {
+                return (true, "Servidor detectado correctamente")
+            }
+            return (false, "El servidor respondió con código inesperado")
+        } catch {
+            return (false, "Error al conectar: \(error.localizedDescription)")
+        }
+    }
+}
