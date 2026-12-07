@@ -13,11 +13,11 @@
     tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] } } } };
   </script>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200">
   <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <a href="#" class="flex items-center gap-2.5 font-bold text-slate-100 tracking-tight">
-        <span class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-sm">BV</span>
+        <span class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 text-sm">BV</span>
         <span>Bitácora de Viajes iOS</span>
       </a>
       <nav class="hidden sm:flex items-center gap-6 text-sm text-slate-400">
@@ -35,17 +35,17 @@
   <section class="relative overflow-hidden border-b border-slate-800/80">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28 grid lg:grid-cols-12 gap-12 items-center">
       <div class="lg:col-span-7 space-y-6">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-xs font-semibold tracking-wide">
-          Swift 6 · SwiftData + CloudKit · Metal 120Hz · ActivityKit
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-semibold tracking-wide">
+          Swift 6 · SwiftData Offline-First · Metal 120Hz · AppSec Hardened
         </div>
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
           Crónicas de viaje en pareja, gabinete numismático 3D y control de gastos offline-first.
         </h1>
         <p class="text-base sm:text-lg text-slate-400 leading-relaxed max-w-2xl">
-          Documenta expediciones a dos voces, escanea monedas y billetes con Vision y CoreImage en rotación 3D a 120 FPS, reparte gastos multidivisa con Swift Charts y sigue tu viaje desde Dynamic Island.
+          Documenta expediciones a dos voces, escanea monedas y billetes con Vision y CoreImage en rotación 3D a 120 FPS, reparte gastos multidivisa con Swift Charts y protege tu bóveda con AES-256-GCM y Face ID.
         </p>
         <div class="flex flex-wrap gap-3 pt-2">
-          <a href="#compilar" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold transition-colors">
+          <a href="#compilar" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold transition-colors">
             Compilar en Xcode
           </a>
           <a href="#funciones" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold transition-colors">
@@ -127,9 +127,9 @@
         </p>
       </div>
       <ul class="space-y-3 text-sm text-slate-300">
-        <li class="flex items-start gap-2.5"><span class="text-cyan-400 font-bold shrink-0">✓</span><span>Credenciales protegidas con <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded">Security.framework</code> y Secure Enclave.</span></li>
-        <li class="flex items-start gap-2.5"><span class="text-cyan-400 font-bold shrink-0">✓</span><span>Bloqueo biométrico con <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded">LocalAuthentication</code>.</span></li>
-        <li class="flex items-start gap-2.5"><span class="text-cyan-400 font-bold shrink-0">✓</span><span>Manifiesto de privacidad <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded">PrivacyInfo.xcprivacy</code> y tests con Swift Testing.</span></li>
+        <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold shrink-0">✓</span><span>Credenciales y flag biométrico en Keychain con <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded">WhenUnlockedThisDeviceOnly</code>.</span></li>
+        <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold shrink-0">✓</span><span>Bloqueo biométrico con cooldown progresivo y cortina de privacidad en App Switcher.</span></li>
+        <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold shrink-0">✓</span><span>Backups cifrados <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded">AES-256-GCM</code>, manifiesto <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded">PrivacyInfo.xcprivacy</code> y 14 tests en Swift Testing.</span></li>
       </ul>
     </div>
   </section>
