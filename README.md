@@ -13,6 +13,7 @@
   </p>
 
   <p>
+    <a href="https://wacko87.github.io/bitacora-viajes-ios/">Live Showcase (GitHub Pages)</a> •
     <a href="#visual-preview">Preview</a> •
     <a href="#key-features">Features</a> •
     <a href="#security--privacy">Security</a> •
@@ -96,7 +97,7 @@ bitacora-viajes-ios/
 │   ├── Views/                        # Modular SwiftUI views (Trips, Numismatics, Vitrina, Passport, Settings)
 │   └── Widgets/                      # WidgetKit definitions
 ├── BitacoraViajesTests/              # Swift Testing suite (14 unit & security tests)
-├── Docs/                             # Architecture, App Store readiness & GitHub Pages site
+├── docs/                             # Architecture, App Store readiness & GitHub Pages site
 ├── assets/screenshots/               # Demo visual previews
 ├── project.yml                       # XcodeGen single source of truth
 ├── PRIVACY.md                        # On-device privacy policy

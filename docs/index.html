@@ -4,23 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bitácora de Viajes iOS — Crónica en Pareja, Numismática 3D y Gastos</title>
-  <meta name="description" content="Aplicación iOS offline-first en Swift 6 para crónicas de viaje en pareja, gabinete numismático 3D con Metal y Vision, reparto de gastos y Live Activities." />
+  <meta name="description" content="Aplicación iOS nativa en Swift 6, offline-first, para crónicas de viaje en pareja, gabinete numismático 3D a 120 FPS, gastos multidivisa y backups cifrados AES-256-GCM." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] } } } };
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
   </script>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200">
   <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <a href="#" class="flex items-center gap-2.5 font-bold text-slate-100 tracking-tight">
-        <span class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 text-sm">BV</span>
-        <span>Bitácora de Viajes iOS</span>
+      <a href="#" class="flex items-center gap-3 font-bold text-slate-100 tracking-tight">
+        <img src="https://raw.githubusercontent.com/Wacko87/bitacora-viajes-ios/main/BitacoraViajes/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png"
+             alt="Icono Bitácora de Viajes" class="w-8 h-8 rounded-lg border border-amber-500/30 shadow-sm" />
+        <span>Bitácora de Viajes</span>
       </a>
       <nav class="hidden sm:flex items-center gap-6 text-sm text-slate-400">
+        <a href="#capturas" class="hover:text-white transition-colors">Capturas</a>
         <a href="#funciones" class="hover:text-white transition-colors">Funciones</a>
         <a href="#seguridad" class="hover:text-white transition-colors">Seguridad</a>
         <a href="#compilar" class="hover:text-white transition-colors">Compilar</a>
@@ -33,13 +44,14 @@
   </header>
 
   <section class="relative overflow-hidden border-b border-slate-800/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28 grid lg:grid-cols-12 gap-12 items-center">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(245,158,11,0.12),_transparent_55%)] pointer-events-none"></div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-24 grid lg:grid-cols-12 gap-12 items-center relative">
       <div class="lg:col-span-7 space-y-6">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-semibold tracking-wide">
           Swift 6 · SwiftData Offline-First · Metal 120Hz · AppSec Hardened
         </div>
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
-          Crónicas de viaje en pareja, gabinete numismático 3D y control de gastos offline-first.
+          Crónicas de viaje en pareja, gabinete numismático 3D y gastos offline-first.
         </h1>
         <p class="text-base sm:text-lg text-slate-400 leading-relaxed max-w-2xl">
           Documenta expediciones a dos voces, escanea monedas y billetes con Vision y CoreImage en rotación 3D a 120 FPS, reparte gastos multidivisa con Swift Charts y protege tu bóveda con AES-256-GCM y Face ID.
@@ -48,8 +60,8 @@
           <a href="#compilar" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold transition-colors">
             Compilar en Xcode
           </a>
-          <a href="#funciones" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold transition-colors">
-            Explorar funciones
+          <a href="#capturas" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold transition-colors">
+            Ver capturas
           </a>
         </div>
       </div>
@@ -62,7 +74,7 @@
               <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
               <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
             </div>
-            <span class="text-[11px] font-mono text-slate-500">Expedición Activa · Offline-First</span>
+            <span class="text-[11px] font-mono text-slate-500">v1.0.2 · 14/14 Tests Passing</span>
           </div>
           <div class="p-5 space-y-4">
             <div class="grid grid-cols-2 gap-3">
@@ -71,8 +83,8 @@
                 <p class="text-xl font-bold text-white mt-1 whitespace-nowrap">120 FPS</p>
               </div>
               <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
-                <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Balance 50/50</p>
-                <p class="text-xl font-bold text-cyan-400 mt-1 whitespace-nowrap">Multidivisa</p>
+                <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Bóveda</p>
+                <p class="text-xl font-bold text-amber-400 mt-1 whitespace-nowrap">AES-256-GCM</p>
               </div>
             </div>
             <div class="space-y-2">
@@ -81,12 +93,12 @@
                   <p class="font-semibold text-slate-200">Escáner Vision + CoreImage</p>
                   <p class="text-slate-500">Aislamiento automático de monedas</p>
                 </div>
-                <span class="px-2.5 py-1 rounded-md bg-cyan-500/15 text-cyan-300 font-semibold whitespace-nowrap shrink-0">On-Device</span>
+                <span class="px-2.5 py-1 rounded-md bg-amber-500/15 text-amber-300 font-semibold whitespace-nowrap shrink-0">On-Device</span>
               </div>
               <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 text-xs">
                 <div>
-                  <p class="font-semibold text-slate-200">Dynamic Island &amp; Widgets</p>
-                  <p class="text-slate-500">ActivityKit + WidgetKit</p>
+                  <p class="font-semibold text-slate-200">Keychain &amp; Privacy Curtain</p>
+                  <p class="text-slate-500">WhenUnlockedThisDeviceOnly</p>
                 </div>
                 <span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 font-mono">iOS 17+</span>
               </div>
@@ -97,10 +109,31 @@
     </div>
   </section>
 
+  <section id="capturas" class="max-w-6xl mx-auto px-4 sm:px-6 py-20 border-b border-slate-800/80">
+    <div class="mb-12 text-center">
+      <h2 class="text-2xl sm:text-3xl font-bold text-white">Vista previa de la interfaz</h2>
+      <p class="text-slate-400 mt-2">Capturas generadas con datos demo integrados (sin datos personales).</p>
+    </div>
+    <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+      <div class="p-5 rounded-3xl bg-slate-900/60 border border-slate-800 flex flex-col items-center">
+        <img src="https://raw.githubusercontent.com/Wacko87/bitacora-viajes-ios/main/assets/screenshots/expeditions_preview.png"
+             alt="Cuaderno de Viajes" class="w-64 rounded-2xl border border-slate-700/70 shadow-xl" loading="lazy" />
+        <h3 class="font-semibold text-white mt-5">Cuaderno de Expediciones</h3>
+        <p class="text-xs text-slate-400 mt-1 text-center">Filtros por estado, clima histórico Open-Meteo y resumen de días y gastos.</p>
+      </div>
+      <div class="p-5 rounded-3xl bg-slate-900/60 border border-slate-800 flex flex-col items-center">
+        <img src="https://raw.githubusercontent.com/Wacko87/bitacora-viajes-ios/main/assets/screenshots/cabinet_preview.png"
+             alt="Gabinete Numismático 3D" class="w-64 rounded-2xl border border-slate-700/70 shadow-xl" loading="lazy" />
+        <h3 class="font-semibold text-white mt-5">Gabinete Numismático 3D</h3>
+        <p class="text-xs text-slate-400 mt-1 text-center">Tarjetas reversibles a 120 FPS y progreso por cono monetario oficial.</p>
+      </div>
+    </div>
+  </section>
+
   <section id="funciones" class="max-w-6xl mx-auto px-4 sm:px-6 py-20">
     <div class="mb-12">
       <h2 class="text-2xl sm:text-3xl font-bold text-white">Diseñada para viajar sin cobertura</h2>
-      <p class="text-slate-400 mt-2 max-w-2xl">Autonomía 100 % offline con sincronización transparente cuando vuelves a tener conexión.</p>
+      <p class="text-slate-400 mt-2 max-w-2xl">Autonomía 100 % offline con SwiftData local, caché de imágenes en RAM y exportación editorial.</p>
     </div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
       <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800">
@@ -113,7 +146,19 @@
       </div>
       <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800">
         <h3 class="font-semibold text-white mb-2">Gastos y Gráficos Nativo</h3>
-        <p class="text-sm text-slate-400 leading-relaxed">Liquidación automática 50/50 multidivisa y gráficos interactivos con Swift Charts.</p>
+        <p class="text-sm text-slate-400 leading-relaxed">Liquidación automática 50/50 multidivisa con tipo de cambio personalizable y gráficos Swift Charts.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800">
+        <h3 class="font-semibold text-white mb-2">Libro PDF Editorial</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Exporta cada expedición en un libro PDF imprimible mediante PDFKit con portada, crónicas y piezas.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800">
+        <h3 class="font-semibold text-white mb-2">Live Activities &amp; Siri</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Seguimiento en Dynamic Island con ActivityKit y atajos rápidos con AppIntents.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800">
+        <h3 class="font-semibold text-white mb-2">Backup Cifrado AES-256</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">Exporta viajes, crónicas, piezas y gastos en JSON o protegidos con contraseña (HKDF-SHA256).</p>
       </div>
     </div>
   </section>
@@ -123,13 +168,13 @@
       <div>
         <h2 class="text-2xl font-bold text-white">Privacidad y seguridad por hardware</h2>
         <p class="text-sm text-slate-400 mt-3 leading-relaxed">
-          Cero analíticas, cero rastreadores y protección biométrica opcional mediante Face ID / Touch ID.
+          Cero analíticas, cero rastreadores, sesiones HTTP efímeras y protección biométrica endurecida mediante Face ID / Touch ID.
         </p>
       </div>
       <ul class="space-y-3 text-sm text-slate-300">
         <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold shrink-0">✓</span><span>Credenciales y flag biométrico en Keychain con <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded">WhenUnlockedThisDeviceOnly</code>.</span></li>
-        <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold shrink-0">✓</span><span>Bloqueo biométrico con cooldown progresivo y cortina de privacidad en App Switcher.</span></li>
-        <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold shrink-0">✓</span><span>Backups cifrados <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded">AES-256-GCM</code>, manifiesto <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded">PrivacyInfo.xcprivacy</code> y 14 tests en Swift Testing.</span></li>
+        <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold shrink-0">✓</span><span>Bloqueo biométrico con cooldown progresivo y cortina de privacidad en App Switcher (<code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded">.inactive</code>).</span></li>
+        <li class="flex items-start gap-2.5"><span class="text-amber-400 font-bold shrink-0">✓</span><span>Backups cifrados <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded">AES-256-GCM</code>, <code class="font-mono text-xs bg-slate-800 px-1.5 py-0.5 rounded">PrivacyInfo.xcprivacy</code> y 14 tests en Swift Testing.</span></li>
       </ul>
     </div>
   </section>
@@ -138,20 +183,21 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
       <div>
         <h2 class="text-2xl font-bold text-white">Compilar en local con Xcode</h2>
-        <p class="text-sm text-slate-400 mt-1">Clona el repositorio y abre el proyecto en Xcode 16+.</p>
+        <p class="text-sm text-slate-400 mt-1">Clona el repositorio, genera el proyecto con XcodeGen y ejecuta los tests.</p>
       </div>
       <button id="copy-btn" onclick="copyCmd()"
               class="self-start px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer">
         Copiar comando
       </button>
     </div>
-    <pre id="build-cmd" class="p-5 rounded-2xl bg-slate-900 border border-slate-800 overflow-x-auto text-xs sm:text-sm font-mono text-cyan-300 leading-relaxed">git clone https://github.com/Wacko87/bitacora-viajes-ios.git
+    <pre id="build-cmd" class="p-5 rounded-2xl bg-slate-900 border border-slate-800 overflow-x-auto text-xs sm:text-sm font-mono text-amber-300 leading-relaxed">git clone https://github.com/Wacko87/bitacora-viajes-ios.git
 cd bitacora-viajes-ios
-open *.xcodeproj</pre>
+xcodegen generate
+open BitacoraViajes.xcodeproj</pre>
   </section>
 
   <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
-    Bitácora de Viajes iOS · Swift 6 + SwiftData + Metal · Documentación estática para GitHub Pages
+    Bitácora de Viajes iOS · Swift 6 + SwiftData + Metal · GitHub Pages
   </footer>
 
   <script>
