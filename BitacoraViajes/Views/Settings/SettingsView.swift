@@ -6,6 +6,8 @@ public struct SettingsView: View {
     @State private var viewModel = ProfileSettingsViewModel()
     @State private var isBiometricsEnabled: Bool = BiometricAuthService.shared.isBiometricsEnabled
     @State private var backupFile: BackupJSONFile?
+    @State private var encryptedBackupFile: BackupJSONFile?
+    @State private var backupPassword: String = ""
     @State private var serverSaveTask: Task<Void, Never>?
 
     private var appVersionLabel: String {
@@ -55,14 +57,32 @@ public struct SettingsView: View {
                 }
 
                 Section("Copia de Seguridad y Bóveda") {
+                    SecureField("Contraseña para backup cifrado (mín. 6 caracteres)", text: $backupPassword)
+                        .onChange(of: backupPassword) { _, newValue in
+                            encryptedBackupFile = VaultBackupService.shared.exportEncryptedVault(trips: allTrips, password: newValue)
+                        }
+
+                    if let encrypted = encryptedBackupFile {
+                        ShareLink(
+                            item: encrypted,
+                            preview: SharePreview("Copia Cifrada Bitácora", image: Image(systemName: "lock.doc.fill"))
+                        ) {
+                            Label("Exportar Bóveda Cifrada (AES-256)", systemImage: "lock.doc.fill")
+                                .foregroundStyle(Color.amberAccent)
+                        }
+                    }
+
                     if let backup = backupFile {
                         ShareLink(
                             item: backup,
                             preview: SharePreview("Copia de Seguridad Bitácora", image: Image(systemName: "archivebox.fill"))
                         ) {
-                            Label("Exportar Bóveda Completa (JSON)", systemImage: "square.and.arrow.up")
-                                .foregroundStyle(Color.amberAccent)
+                            Label("Exportar Bóveda sin cifrar (JSON)", systemImage: "square.and.arrow.up")
+                                .foregroundStyle(.secondary)
                         }
+                        Text("Aviso: El JSON sin cifrar contiene crónicas, gastos y ubicaciones en texto plano.")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
                     } else {
                         Label("Preparando copia de seguridad...", systemImage: "archivebox")
                             .foregroundStyle(.secondary)

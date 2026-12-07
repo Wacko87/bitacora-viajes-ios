@@ -18,6 +18,16 @@ public actor APISyncService {
     private let configKey = "bitacora_server_config"
     private let keychainPinKey = "bitacora_server_api_pin"
     private var lastConnectionAttempt: Date?
+    private let secureSession: URLSession = {
+        let config = URLSessionConfiguration.ephemeral
+        config.urlCache = nil
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        config.httpCookieStorage = nil
+        config.httpShouldSetCookies = false
+        config.timeoutIntervalForRequest = 5.0
+        config.timeoutIntervalForResource = 10.0
+        return URLSession(configuration: config)
+    }()
 
     private init() {}
 
@@ -42,9 +52,16 @@ public actor APISyncService {
         // Store non-sensitive metadata in UserDefaults with sanitized PIN and enforced HTTPS
         var sanitizedConfig = config
         sanitizedConfig.apiPin = "" // Stripped from UserDefaults
-        if !sanitizedConfig.serverURL.isEmpty && !sanitizedConfig.serverURL.lowercased().hasPrefix("https://") {
-            let cleaned = sanitizedConfig.serverURL.replacingOccurrences(of: "http://", with: "", options: .caseInsensitive)
-            sanitizedConfig.serverURL = "https://\(cleaned)"
+        let rawURL = sanitizedConfig.serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !rawURL.isEmpty {
+            let lower = rawURL.lowercased()
+            if lower.hasPrefix("http://") {
+                sanitizedConfig.serverURL = "https://" + rawURL.dropFirst("http://".count)
+            } else if !lower.contains("://") {
+                sanitizedConfig.serverURL = "https://\(rawURL)"
+            } else {
+                sanitizedConfig.serverURL = rawURL
+            }
         }
         if let data = try? JSONEncoder().encode(sanitizedConfig) {
             UserDefaults.standard.set(data, forKey: configKey)
@@ -62,12 +79,18 @@ public actor APISyncService {
     }
 
     public func testConnection(url: String, pin: String) async -> (success: Bool, message: String) {
-        // Punto 18: HTTPS obligatorio (validación de esquema seguro antes de procesar)
+        // Punto 18: HTTPS obligatorio (validación de esquema seguro y host válido antes de procesar)
         let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let server = URL(string: trimmed),
               let scheme = server.scheme?.lowercased(),
-              scheme == "https" else {
-            return (false, "Seguridad HTTPS obligatoria: Solo se admiten conexiones seguras que comiencen con 'https://'")
+              scheme == "https",
+              let host = server.host?.lowercased(),
+              !host.isEmpty else {
+            return (false, "Seguridad HTTPS obligatoria: Solo se admiten conexiones seguras con host válido que comiencen con 'https://'")
+        }
+
+        if Self.isBlockedHost(host) {
+            return (false, "Host no permitido: Por seguridad se bloquean direcciones loopback o link-local.")
         }
 
         let rateCheck = checkRateLimit()
@@ -79,12 +102,13 @@ public actor APISyncService {
         var request = URLRequest(url: pingURL)
         request.httpMethod = "GET"
         request.timeoutInterval = 5.0
+        request.cachePolicy = .reloadIgnoringLocalCacheData
         if !pin.isEmpty {
             request.addValue("Bearer \(pin)", forHTTPHeaderField: "Authorization")
         }
 
         do {
-            let (_, response) = try await URLSession.shared.data(for: request)
+            let (_, response) = try await secureSession.data(for: request)
             if let http = response as? HTTPURLResponse {
                 if (200...299).contains(http.statusCode) {
                     return (true, "Servidor detectado y autenticado correctamente")
@@ -98,5 +122,12 @@ public actor APISyncService {
         } catch {
             return (false, "Error al conectar: \(error.localizedDescription)")
         }
+    }
+
+    private static func isBlockedHost(_ host: String) -> Bool {
+        let blockedExact = ["localhost", "127.0.0.1", "0.0.0.0", "::1"]
+        if blockedExact.contains(host) { return true }
+        if host.hasPrefix("127.") || host.hasPrefix("169.254.") { return true }
+        return false
     }
 }

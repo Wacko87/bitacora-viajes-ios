@@ -9,8 +9,10 @@ public struct ContentView: View {
     @AppStorage("selected_tab_index") private var selectedTab: Int = 0
     @State private var showingOnboarding: Bool = false
     @State private var isUnlocked: Bool = !BiometricAuthService.shared.isBiometricsEnabled
+    @State private var isAppInactive: Bool = false
     @State private var isAuthenticating: Bool = false
     @State private var didCancelAuthentication: Bool = false
+    @State private var lockoutMessage: String?
 
     private let storageWarning: String?
 
@@ -19,26 +21,34 @@ public struct ContentView: View {
     }
 
     public var body: some View {
-        Group {
-            if isUnlocked {
-                VStack(spacing: 0) {
-                    if let storageWarning {
-                        HStack(spacing: 8) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.yellow)
-                            Text(storageWarning)
-                                .font(.caption)
-                                .lineLimit(2)
+        ZStack {
+            Group {
+                if isUnlocked {
+                    VStack(spacing: 0) {
+                        if let storageWarning {
+                            HStack(spacing: 8) {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(.yellow)
+                                Text(storageWarning)
+                                    .font(.caption)
+                                    .lineLimit(2)
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.orange.opacity(0.18))
                         }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.orange.opacity(0.18))
+                        mainTabView
                     }
-                    mainTabView
+                } else {
+                    lockScreenView
                 }
-            } else {
-                lockScreenView
+            }
+
+            // App Switcher privacy curtain when app transitions to .inactive
+            if isAppInactive && BiometricAuthService.shared.isBiometricsEnabled && isUnlocked {
+                privacyCurtainView
+                    .transition(.opacity)
             }
         }
         .task {
@@ -54,11 +64,24 @@ public struct ContentView: View {
             OnboardingView(isPresented: $showingOnboarding)
         }
         .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .background && BiometricAuthService.shared.isBiometricsEnabled {
-                isUnlocked = false
-                didCancelAuthentication = false
-            } else if newPhase == .active && !isUnlocked && !didCancelAuthentication && BiometricAuthService.shared.isBiometricsEnabled {
-                Task { await authenticate() }
+            switch newPhase {
+            case .inactive:
+                if BiometricAuthService.shared.isBiometricsEnabled {
+                    isAppInactive = true
+                }
+            case .background:
+                isAppInactive = false
+                if BiometricAuthService.shared.isBiometricsEnabled {
+                    isUnlocked = false
+                    didCancelAuthentication = false
+                }
+            case .active:
+                isAppInactive = false
+                if !isUnlocked && !didCancelAuthentication && BiometricAuthService.shared.isBiometricsEnabled {
+                    Task { await authenticate() }
+                }
+            @unknown default:
+                break
             }
         }
     }
@@ -131,10 +154,30 @@ public struct ContentView: View {
             }
             .accessibilityLabel("Desbloquear con \(BiometricAuthService.shared.biometricTypeString)")
 
+            if let lockoutMessage {
+                Text(lockoutMessage)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+            }
+
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(uiColor: .systemBackground))
+    }
+
+    private var privacyCurtainView: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "lock.shield.fill")
+                .font(.system(size: 56))
+                .foregroundStyle(Color.amberAccent)
+            Text("Bitácora de Viajes")
+                .font(.headline)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.ultraThickMaterial)
     }
 
     private func authenticate() async {
@@ -142,6 +185,13 @@ public struct ContentView: View {
         isAuthenticating = true
         defer { isAuthenticating = false }
 
+        if BiometricAuthService.shared.isLockedOut {
+            lockoutMessage = "Demasiados intentos fallidos. Espera \(BiometricAuthService.shared.remainingLockoutSeconds)s antes de reintentar."
+            didCancelAuthentication = true
+            return
+        }
+
+        lockoutMessage = nil
         let success = await BiometricAuthService.shared.authenticate()
         if success {
             didCancelAuthentication = false
@@ -151,6 +201,9 @@ public struct ContentView: View {
             }
         } else {
             didCancelAuthentication = true
+            if BiometricAuthService.shared.isLockedOut {
+                lockoutMessage = "Demasiados intentos fallidos. Espera \(BiometricAuthService.shared.remainingLockoutSeconds)s antes de reintentar."
+            }
         }
     }
 }

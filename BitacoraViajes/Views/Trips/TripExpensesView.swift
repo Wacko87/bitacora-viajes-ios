@@ -253,6 +253,7 @@ public struct AddExpenseSheet: View {
     @State private var title: String = ""
     @State private var amountText: String = ""
     @State private var currencyCode: String = "EUR"
+    @State private var exchangeRateText: String = "1.0"
     @State private var category: ExpenseCategory = .food
     @State private var paidByIndex: Int = 0
     @State private var split: ExpenseSplit = .equal
@@ -278,6 +279,17 @@ public struct AddExpenseSheet: View {
                             Text("CHF").tag("CHF")
                         }
                         .pickerStyle(.menu)
+                    }
+
+                    if currencyCode != "EUR" {
+                        HStack {
+                            Text("Tipo de cambio a EUR")
+                            Spacer()
+                            TextField("1.00", text: $exchangeRateText)
+                                .keyboardType(.decimalPad)
+                                .multilineTextAlignment(.trailing)
+                                .frame(width: 90)
+                        }
                     }
 
                     Picker("Categoría", selection: $category) {
@@ -317,19 +329,32 @@ public struct AddExpenseSheet: View {
                     Button("Guardar") {
                         saveExpense()
                     }
-                    .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (Double(amountText.replacingOccurrences(of: ",", with: ".")) ?? 0) <= 0)
+                    .disabled(!isExpenseFormValid)
                 }
             }
         }
     }
 
+    private var parsedExchangeRate: Double {
+        if currencyCode == "EUR" { return 1.0 }
+        return Double(exchangeRateText.replacingOccurrences(of: ",", with: ".")) ?? 0.0
+    }
+
+    private var isExpenseFormValid: Bool {
+        let validTitle = !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let validAmount = (Double(amountText.replacingOccurrences(of: ",", with: ".")) ?? 0) > 0
+        let validRate = parsedExchangeRate > 0
+        return validTitle && validAmount && validRate
+    }
+
     private func saveExpense() {
         let cleanAmount = Double(amountText.replacingOccurrences(of: ",", with: ".")) ?? 0.0
+        guard cleanAmount > 0, parsedExchangeRate > 0 else { return }
         let newExpense = TripExpense(
             title: title.trimmingCharacters(in: .whitespacesAndNewlines),
             amount: cleanAmount,
             currencyCode: currencyCode,
-            exchangeRateToEUR: 1.0, // Defaults to 1.0; can be adjusted
+            exchangeRateToEUR: parsedExchangeRate,
             category: category,
             paidByPartnerIndex: paidByIndex,
             split: split,

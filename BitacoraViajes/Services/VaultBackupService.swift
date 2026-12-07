@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import SwiftUI
+import CryptoKit
 
 public struct VaultBackupPayload: Codable, Sendable {
     public struct ExportedExpense: Codable, Sendable {
@@ -150,5 +151,51 @@ public final class VaultBackupService {
 
         let dateStr = Date().formatted(date: .numeric, time: .omitted).replacingOccurrences(of: "/", with: "-")
         return BackupJSONFile(data: data, filename: "BitacoraViajes_Backup_\(dateStr).json")
+    }
+
+    public struct EncryptedVaultEnvelope: Codable, Sendable {
+        public let algorithm: String
+        public let saltBase64: String
+        public let combinedBase64: String
+    }
+
+    /// Exports an AES-GCM encrypted backup protected by a user-supplied password.
+    public func exportEncryptedVault(trips: [Trip], password: String) -> BackupJSONFile? {
+        let trimmedPassword = password.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmedPassword.count >= 6, let plainFile = exportVault(trips: trips) else {
+            return nil
+        }
+
+        var saltBytes = [UInt8](repeating: 0, count: 16)
+        guard SecRandomCopyBytes(kSecRandomDefault, saltBytes.count, &saltBytes) == errSecSuccess else {
+            return nil
+        }
+        let salt = Data(saltBytes)
+        let key = deriveKey(password: trimmedPassword, salt: salt)
+
+        guard let sealedBox = try? AES.GCM.seal(plainFile.data, using: key),
+              let combined = sealedBox.combined else {
+            return nil
+        }
+
+        let envelope = EncryptedVaultEnvelope(
+            algorithm: "AES-256-GCM-HKDF",
+            saltBase64: salt.base64EncodedString(),
+            combinedBase64: combined.base64EncodedString()
+        )
+        guard let encoded = try? JSONEncoder().encode(envelope) else { return nil }
+
+        let dateStr = Date().formatted(date: .numeric, time: .omitted).replacingOccurrences(of: "/", with: "-")
+        return BackupJSONFile(data: encoded, filename: "BitacoraViajes_Backup_Cifrado_\(dateStr).json")
+    }
+
+    private func deriveKey(password: String, salt: Data) -> SymmetricKey {
+        let inputKey = SymmetricKey(data: Data(password.utf8))
+        return HKDF<SHA256>.deriveKey(
+            inputKeyMaterial: inputKey,
+            salt: salt,
+            info: Data("com.bitacoraviajes.vault-backup.v1".utf8),
+            outputByteCount: 32
+        )
     }
 }

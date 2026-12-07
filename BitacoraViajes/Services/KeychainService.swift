@@ -5,8 +5,10 @@ public final class KeychainService: @unchecked Sendable {
     public static let shared = KeychainService()
 
     private let serviceName = "com.bitacoraviajes.app.keychain"
+    #if targetEnvironment(simulator)
     private var simulatorFallbackCache: [String: Data] = [:]
     private let lock = NSLock()
+    #endif
 
     private init() {}
 
@@ -17,7 +19,7 @@ public final class KeychainService: @unchecked Sendable {
             kSecAttrService as String: serviceName,
             kSecAttrAccount as String: key,
             kSecValueData as String: data,
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         ]
 
         SecItemDelete(query as CFDictionary)
@@ -27,13 +29,15 @@ public final class KeychainService: @unchecked Sendable {
             return true
         }
 
-        // Fallback for Simulator test runners without provisioned keychain entitlement (-34018)
+        #if targetEnvironment(simulator)
+        // Fallback exclusively for Simulator test runners without provisioned keychain entitlement (-34018)
         if status == errSecMissingEntitlement || status == -34018 {
             lock.lock()
             simulatorFallbackCache[key] = data
             lock.unlock()
             return true
         }
+        #endif
 
         return false
     }
@@ -59,10 +63,13 @@ public final class KeychainService: @unchecked Sendable {
             return data
         }
 
-        // Check fallback cache
+        #if targetEnvironment(simulator)
         lock.lock()
         defer { lock.unlock() }
         return simulatorFallbackCache[key]
+        #else
+        return nil
+        #endif
     }
 
     public func loadString(key: String) -> String? {
@@ -78,9 +85,13 @@ public final class KeychainService: @unchecked Sendable {
             kSecAttrAccount as String: key
         ]
         let status = SecItemDelete(query as CFDictionary)
+        #if targetEnvironment(simulator)
         lock.lock()
         simulatorFallbackCache.removeValue(forKey: key)
         lock.unlock()
         return status == errSecSuccess || status == errSecItemNotFound || status == errSecMissingEntitlement || status == -34018
+        #else
+        return status == errSecSuccess || status == errSecItemNotFound
+        #endif
     }
 }

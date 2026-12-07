@@ -163,4 +163,45 @@ struct BitacoraViajesTests {
             #expect(decoded.trips.first?.expenses.first?.title == "Hotel")
         }
     }
+
+    @Test func testAPISyncBlocksLoopbackAndInvalidHosts() async {
+        let loopback = await APISyncService.shared.testConnection(url: "https://127.0.0.1:8443", pin: "1234")
+        #expect(loopback.success == false)
+        #expect(loopback.message.contains("Host no permitido"))
+
+        let localhost = await APISyncService.shared.testConnection(url: "https://localhost", pin: "1234")
+        #expect(localhost.success == false)
+
+        let linkLocal = await APISyncService.shared.testConnection(url: "https://169.254.169.254", pin: "1234")
+        #expect(linkLocal.success == false)
+
+        let noHost = await APISyncService.shared.testConnection(url: "https://", pin: "1234")
+        #expect(noHost.success == false)
+    }
+
+    @Test @MainActor func testVaultEncryptedBackupRejectsWeakPasswordAndEncrypts() throws {
+        let trip = Trip(title: "Viaje Secreto", countryCode: "JP", totalCost: 500.0)
+
+        let weak = VaultBackupService.shared.exportEncryptedVault(trips: [trip], password: "123")
+        #expect(weak == nil)
+
+        let encrypted = VaultBackupService.shared.exportEncryptedVault(trips: [trip], password: "ClaveSegura2026")
+        #expect(encrypted != nil)
+
+        if let data = encrypted?.data {
+            let rawText = String(data: data, encoding: .utf8) ?? ""
+            #expect(!rawText.contains("Viaje Secreto"))
+            let envelope = try JSONDecoder().decode(VaultBackupService.EncryptedVaultEnvelope.self, from: data)
+            #expect(envelope.algorithm == "AES-256-GCM-HKDF")
+        }
+    }
+
+    @Test @MainActor func testBiometricSettingStoredInKeychainNotUserDefaults() {
+        let original = BiometricAuthService.shared.isBiometricsEnabled
+        defer { BiometricAuthService.shared.isBiometricsEnabled = original }
+
+        BiometricAuthService.shared.isBiometricsEnabled = true
+        #expect(UserDefaults.standard.object(forKey: "bitacora_biometrics_enabled") == nil)
+        #expect(BiometricAuthService.shared.isBiometricsEnabled == true)
+    }
 }

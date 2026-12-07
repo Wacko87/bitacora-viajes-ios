@@ -7,13 +7,38 @@ public final class BiometricAuthService {
     public static let shared = BiometricAuthService()
 
     private let logger = Logger(subsystem: "com.bitacoraviajes.app", category: "Security")
-    private let biometricsKey = "bitacora_biometrics_enabled"
+    private let legacyBiometricsKey = "bitacora_biometrics_enabled"
+    private let keychainBiometricsKey = "bitacora_biometrics_enabled_secure"
     public private(set) var consecutiveFailures: Int = 0
+    public private(set) var lockoutUntil: Date?
+
+    public var isLockedOut: Bool {
+        guard let lockoutUntil else { return false }
+        return Date() < lockoutUntil
+    }
+
+    public var remainingLockoutSeconds: Int {
+        guard let lockoutUntil else { return 0 }
+        return max(0, Int(ceil(lockoutUntil.timeIntervalSinceNow)))
+    }
 
     public var isBiometricsEnabled: Bool {
-        get { UserDefaults.standard.bool(forKey: biometricsKey) }
+        get {
+            if let stored = KeychainService.shared.loadString(key: keychainBiometricsKey) {
+                return stored == "1"
+            }
+            // Migrate legacy UserDefaults flag into Keychain on first read
+            if UserDefaults.standard.object(forKey: legacyBiometricsKey) != nil {
+                let legacyValue = UserDefaults.standard.bool(forKey: legacyBiometricsKey)
+                _ = KeychainService.shared.save(key: keychainBiometricsKey, string: legacyValue ? "1" : "0")
+                UserDefaults.standard.removeObject(forKey: legacyBiometricsKey)
+                return legacyValue
+            }
+            return false
+        }
         set {
-            UserDefaults.standard.set(newValue, forKey: biometricsKey)
+            _ = KeychainService.shared.save(key: keychainBiometricsKey, string: newValue ? "1" : "0")
+            UserDefaults.standard.removeObject(forKey: legacyBiometricsKey)
             logger.info("Biometric protection setting changed: enabled=\(newValue)")
         }
     }
@@ -58,6 +83,11 @@ public final class BiometricAuthService {
             return true
         }
 
+        if isLockedOut {
+            logger.fault("Security Alert: Biometric unlock blocked during active cooldown (\(self.remainingLockoutSeconds)s remaining)")
+            return false
+        }
+
         let context = LAContext()
         context.localizedCancelTitle = "Cancelar"
 
@@ -68,6 +98,7 @@ public final class BiometricAuthService {
             )
             if success {
                 consecutiveFailures = 0
+                lockoutUntil = nil
                 logger.info("Biometric authentication successful via \(self.biometricTypeString)")
                 return true
             } else {
@@ -91,7 +122,9 @@ public final class BiometricAuthService {
         consecutiveFailures += 1
         logger.error("Security Event: Biometric authentication failed (attempt \(self.consecutiveFailures)): \(reason)")
         if consecutiveFailures >= 3 {
-            logger.fault("Security Alert: \(self.consecutiveFailures) consecutive unauthorized unlock attempts detected!")
+            let cooldownSeconds: TimeInterval = consecutiveFailures == 3 ? 30 : 60
+            lockoutUntil = Date().addingTimeInterval(cooldownSeconds)
+            logger.fault("Security Alert: \(self.consecutiveFailures) consecutive unauthorized unlock attempts detected! Cooldown \(Int(cooldownSeconds))s active.")
         }
     }
 }
