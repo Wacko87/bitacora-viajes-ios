@@ -20,6 +20,7 @@ targets:
       - path: BitacoraViajes
         excludes:
           - "Resources/Info.plist"
+          - "Widgets/Info.plist"
           - "Widgets/TripWidgets.swift"
     settings:
       base:
@@ -28,6 +29,24 @@ targets:
         INFOPLIST_FILE: BitacoraViajes/Resources/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: TripWidgetsExtension
+
+  TripWidgetsExtension:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: BitacoraViajes/Widgets/TripWidgets.swift
+      - path: BitacoraViajes/LiveActivities/TripActivityAttributes.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bitacoraviajes.app.widgets
+        PRODUCT_NAME: TripWidgetsExtension
+        INFOPLIST_FILE: BitacoraViajes/Widgets/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
 
   BitacoraViajesTests:
     type: bundle.unit-test

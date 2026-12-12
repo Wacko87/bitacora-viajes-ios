@@ -181,3 +181,11 @@ public struct TripCountdownWidget: Widget {
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
+
+@main
+struct TripWidgetsBundle: WidgetBundle {
+    var body: some Widget {
+        TripLiveActivityWidget()
+        TripCountdownWidget()
+    }
+}

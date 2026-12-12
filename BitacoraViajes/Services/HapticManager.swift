@@ -1,7 +1,7 @@
 import UIKit
 
 @MainActor
-public final class HapticManager {
+public final class HapticManager: Sendable {
     public static let shared = HapticManager()
 
     private let lightGenerator = UIImpactFeedbackGenerator(style: .light)

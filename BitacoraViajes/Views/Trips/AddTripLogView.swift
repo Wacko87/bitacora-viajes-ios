@@ -7,6 +7,7 @@ public struct AddTripLogView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dependencies) private var dependencies
 
     @State private var dayNumber: Int
     @State private var logDate: Date = Date()
@@ -80,8 +81,8 @@ public struct AddTripLogView: View {
             notesPartner2: notesPartner2.isEmpty ? nil : notesPartner2,
             trip: trip
         )
-        trip.logs.append(log)
-        HapticManager.shared.notification(.success)
+        try? dependencies.repository.addLog(log, to: trip, in: modelContext)
+        dependencies.haptics.notification(.success)
         dismiss()
     }
 }

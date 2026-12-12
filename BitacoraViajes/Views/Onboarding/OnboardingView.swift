@@ -1,6 +1,7 @@
 import SwiftUI
 
 public struct OnboardingView: View {
+    @Environment(\.dependencies) private var dependencies
     @Binding public var isPresented: Bool
 
     @State private var partner1Name: String = ""
@@ -26,7 +27,7 @@ public struct OnboardingView: View {
 
                 // Bottom Navigation Button
                 Button {
-                    HapticManager.shared.impact(.medium)
+                    dependencies.haptics.impact(.medium)
                     if step == 1 {
                         withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) {
                             step = 2
@@ -186,7 +187,7 @@ public struct OnboardingView: View {
         }
 
         UserDefaults.standard.set(true, forKey: "has_completed_onboarding")
-        HapticManager.shared.notification(.success)
+        dependencies.haptics.notification(.success)
         isPresented = false
     }
 }

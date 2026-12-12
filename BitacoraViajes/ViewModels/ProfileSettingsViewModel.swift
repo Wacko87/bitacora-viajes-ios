@@ -12,8 +12,10 @@ public final class ProfileSettingsViewModel {
 
     private let p1Key = "partner_1_profile"
     private let p2Key = "partner_2_profile"
+    private let apiSyncService: any APISyncServicing
 
-    public init() {
+    public init(apiSyncService: any APISyncServicing = APISyncService.shared) {
+        self.apiSyncService = apiSyncService
         if let data1 = UserDefaults.standard.data(forKey: p1Key),
            let p1 = try? JSONDecoder().decode(PartnerProfile.self, from: data1) {
             self.partner1 = p1
@@ -32,7 +34,7 @@ public final class ProfileSettingsViewModel {
     }
 
     public func loadSettings() async {
-        self.serverConfig = await APISyncService.shared.loadConfig()
+        self.serverConfig = await apiSyncService.loadConfig()
     }
 
     public func saveProfiles() {
@@ -45,13 +47,13 @@ public final class ProfileSettingsViewModel {
     }
 
     public func saveServerConfig() async {
-        await APISyncService.shared.saveConfig(serverConfig)
+        await apiSyncService.saveConfig(serverConfig)
     }
 
     public func testServerConnection() async {
         isTestingConnection = true
         defer { isTestingConnection = false }
-        let (success, msg) = await APISyncService.shared.testConnection(
+        let (success, msg) = await apiSyncService.testConnection(
             url: serverConfig.serverURL,
             pin: serverConfig.apiPin
         )

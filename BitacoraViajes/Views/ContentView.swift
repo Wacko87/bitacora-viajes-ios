@@ -4,11 +4,12 @@ import SwiftData
 public struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dependencies) private var dependencies
 
     @AppStorage("has_completed_onboarding") private var hasCompletedOnboarding: Bool = false
     @AppStorage("selected_tab_index") private var selectedTab: Int = 0
     @State private var showingOnboarding: Bool = false
-    @State private var isUnlocked: Bool = !BiometricAuthService.shared.isBiometricsEnabled
+    @State private var isUnlocked: Bool = false
     @State private var isAppInactive: Bool = false
     @State private var isAuthenticating: Bool = false
     @State private var didCancelAuthentication: Bool = false
@@ -23,7 +24,7 @@ public struct ContentView: View {
     public var body: some View {
         ZStack {
             Group {
-                if isUnlocked {
+                if isUnlocked || !dependencies.biometricAuth.isBiometricsEnabled {
                     VStack(spacing: 0) {
                         if let storageWarning {
                             HStack(spacing: 8) {
@@ -46,7 +47,7 @@ public struct ContentView: View {
             }
 
             // App Switcher privacy curtain when app transitions to .inactive
-            if isAppInactive && BiometricAuthService.shared.isBiometricsEnabled && isUnlocked {
+            if isAppInactive && dependencies.biometricAuth.isBiometricsEnabled && isUnlocked {
                 privacyCurtainView
                     .transition(.opacity)
             }
@@ -56,7 +57,7 @@ public struct ContentView: View {
             if !hasCompletedOnboarding {
                 showingOnboarding = true
             }
-            if BiometricAuthService.shared.isBiometricsEnabled && !isUnlocked {
+            if dependencies.biometricAuth.isBiometricsEnabled && !isUnlocked {
                 await authenticate()
             }
         }
@@ -66,18 +67,18 @@ public struct ContentView: View {
         .onChange(of: scenePhase) { _, newPhase in
             switch newPhase {
             case .inactive:
-                if BiometricAuthService.shared.isBiometricsEnabled {
+                if dependencies.biometricAuth.isBiometricsEnabled {
                     isAppInactive = true
                 }
             case .background:
                 isAppInactive = false
-                if BiometricAuthService.shared.isBiometricsEnabled {
+                if dependencies.biometricAuth.isBiometricsEnabled {
                     isUnlocked = false
                     didCancelAuthentication = false
                 }
             case .active:
                 isAppInactive = false
-                if !isUnlocked && !didCancelAuthentication && BiometricAuthService.shared.isBiometricsEnabled {
+                if !isUnlocked && !didCancelAuthentication && dependencies.biometricAuth.isBiometricsEnabled {
                     Task { await authenticate() }
                 }
             @unknown default:
@@ -144,7 +145,7 @@ public struct ContentView: View {
                 didCancelAuthentication = false
                 Task { await authenticate() }
             } label: {
-                Label("Desbloquear con \(BiometricAuthService.shared.biometricTypeString)", systemImage: BiometricAuthService.shared.biometricSystemImage)
+                Label("Desbloquear con \(dependencies.biometricAuth.biometricTypeString)", systemImage: dependencies.biometricAuth.biometricSystemImage)
                     .font(.system(size: 16, weight: .bold))
                     .padding(.horizontal, 24)
                     .padding(.vertical, 12)
@@ -152,7 +153,7 @@ public struct ContentView: View {
                     .foregroundStyle(.black)
                     .clipShape(Capsule())
             }
-            .accessibilityLabel("Desbloquear con \(BiometricAuthService.shared.biometricTypeString)")
+            .accessibilityLabel("Desbloquear con \(dependencies.biometricAuth.biometricTypeString)")
 
             if let lockoutMessage {
                 Text(lockoutMessage)
@@ -185,24 +186,24 @@ public struct ContentView: View {
         isAuthenticating = true
         defer { isAuthenticating = false }
 
-        if BiometricAuthService.shared.isLockedOut {
-            lockoutMessage = "Demasiados intentos fallidos. Espera \(BiometricAuthService.shared.remainingLockoutSeconds)s antes de reintentar."
+        if dependencies.biometricAuth.isLockedOut {
+            lockoutMessage = "Demasiados intentos fallidos. Espera \(dependencies.biometricAuth.remainingLockoutSeconds)s antes de reintentar."
             didCancelAuthentication = true
             return
         }
 
         lockoutMessage = nil
-        let success = await BiometricAuthService.shared.authenticate()
+        let success = await dependencies.biometricAuth.authenticate()
         if success {
             didCancelAuthentication = false
-            HapticManager.shared.notification(.success)
+            dependencies.haptics.notification(.success)
             withAnimation(.easeInOut(duration: 0.25)) {
                 isUnlocked = true
             }
         } else {
             didCancelAuthentication = true
-            if BiometricAuthService.shared.isLockedOut {
-                lockoutMessage = "Demasiados intentos fallidos. Espera \(BiometricAuthService.shared.remainingLockoutSeconds)s antes de reintentar."
+            if dependencies.biometricAuth.isLockedOut {
+                lockoutMessage = "Demasiados intentos fallidos. Espera \(dependencies.biometricAuth.remainingLockoutSeconds)s antes de reintentar."
             }
         }
     }

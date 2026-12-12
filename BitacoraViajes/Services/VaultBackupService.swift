@@ -73,7 +73,7 @@ public struct BackupJSONFile: Transferable {
 }
 
 @MainActor
-public final class VaultBackupService {
+public final class VaultBackupService: Sendable {
     public static let shared = VaultBackupService()
 
     private init() {}

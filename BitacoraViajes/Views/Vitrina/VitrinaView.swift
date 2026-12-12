@@ -3,6 +3,7 @@ import SwiftData
 
 public struct VitrinaView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dependencies) private var dependencies
     @Query private var allArtifacts: [Artifact]
 
     @State private var viewModel = VitrinaViewModel()
@@ -27,7 +28,7 @@ public struct VitrinaView: View {
                                 CoinFlipCard(artifact: artifact, cardSize: 160)
                                     .contextMenu {
                                         Button(role: .destructive) {
-                                            modelContext.delete(artifact)
+                                            try? dependencies.repository.deleteArtifact(artifact, in: modelContext)
                                         } label: {
                                             Label("Eliminar Recuerdo", systemImage: "trash")
                                         }
@@ -45,7 +46,7 @@ public struct VitrinaView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        HapticManager.shared.impact(.light)
+                        dependencies.haptics.impact(.light)
                         showingAddSheet = true
                     } label: {
                         Image(systemName: "plus.circle.fill")
@@ -75,7 +76,7 @@ public struct VitrinaView: View {
     private func chip(title: String, category: ArtifactCategory?) -> some View {
         let isSelected = viewModel.selectedCategory == category
         return Button {
-            HapticManager.shared.impact(.light)
+            dependencies.haptics.impact(.light)
             withAnimation {
                 viewModel.selectedCategory = category
             }

@@ -2,9 +2,10 @@ import SwiftUI
 import SwiftData
 
 public struct SettingsView: View {
+    @Environment(\.dependencies) private var dependencies
     @Query private var allTrips: [Trip]
     @State private var viewModel = ProfileSettingsViewModel()
-    @State private var isBiometricsEnabled: Bool = BiometricAuthService.shared.isBiometricsEnabled
+    @State private var isBiometricsEnabled: Bool = false
     @State private var backupFile: BackupJSONFile?
     @State private var encryptedBackupFile: BackupJSONFile?
     @State private var backupPassword: String = ""
@@ -47,19 +48,20 @@ public struct SettingsView: View {
 
                 Section("Seguridad y Privacidad") {
                     Toggle(
-                        "Bloquear con \(BiometricAuthService.shared.biometricTypeString)",
+                        "Bloquear con \(dependencies.biometricAuth.biometricTypeString)",
                         isOn: $isBiometricsEnabled
                     )
                     .onChange(of: isBiometricsEnabled) { _, newValue in
-                        BiometricAuthService.shared.isBiometricsEnabled = newValue
-                        HapticManager.shared.notification(.success)
+                        guard dependencies.biometricAuth.isBiometricsEnabled != newValue else { return }
+                        dependencies.biometricAuth.isBiometricsEnabled = newValue
+                        dependencies.haptics.notification(.success)
                     }
                 }
 
                 Section("Copia de Seguridad y Bóveda") {
                     SecureField("Contraseña para backup cifrado (mín. 6 caracteres)", text: $backupPassword)
                         .onChange(of: backupPassword) { _, newValue in
-                            encryptedBackupFile = VaultBackupService.shared.exportEncryptedVault(trips: allTrips, password: newValue)
+                            encryptedBackupFile = dependencies.vaultBackup.exportEncryptedVault(trips: allTrips, password: newValue)
                         }
 
                     if let encrypted = encryptedBackupFile {
@@ -158,11 +160,12 @@ public struct SettingsView: View {
             }
             .navigationTitle("Ajustes")
             .task {
+                isBiometricsEnabled = dependencies.biometricAuth.isBiometricsEnabled
                 await viewModel.loadSettings()
-                backupFile = VaultBackupService.shared.exportVault(trips: allTrips)
+                backupFile = dependencies.vaultBackup.exportVault(trips: allTrips)
             }
             .onChange(of: allTrips.count) { _, _ in
-                backupFile = VaultBackupService.shared.exportVault(trips: allTrips)
+                backupFile = dependencies.vaultBackup.exportVault(trips: allTrips)
             }
         }
     }

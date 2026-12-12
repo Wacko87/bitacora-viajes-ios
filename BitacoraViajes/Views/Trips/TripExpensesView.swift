@@ -4,9 +4,9 @@ import Charts
 
 public struct TripExpensesView: View {
     @Bindable var trip: Trip
-    @Environment(\.modelContext) private var modelContext
     @AppStorage("partner_1_profile") private var partner1ProfileData: Data = Data()
     @AppStorage("partner_2_profile") private var partner2ProfileData: Data = Data()
+    @State private var viewModel = TripExpensesViewModel()
     @State private var showingAddExpenseSheet: Bool = false
 
     private var partner1Name: String {
@@ -22,36 +22,23 @@ public struct TripExpensesView: View {
     }
 
     private var totalExpensesEUR: Double {
-        trip.expenses.reduce(0.0) { $0 + $1.amountInEUR }
+        viewModel.totalExpensesEUR(for: trip)
     }
 
     private var partner1PaidEUR: Double {
-        trip.expenses.filter { $0.paidByPartnerIndex == 0 }.reduce(0.0) { $0 + $1.amountInEUR }
+        viewModel.partner1PaidEUR(for: trip)
     }
 
     private var partner2PaidEUR: Double {
-        trip.expenses.filter { $0.paidByPartnerIndex == 1 }.reduce(0.0) { $0 + $1.amountInEUR }
+        viewModel.partner2PaidEUR(for: trip)
     }
 
-    private var partner1ShareTotal: Double {
-        trip.expenses.reduce(0.0) { $0 + $1.partner1ShareInEUR }
-    }
-
-    private var partner2ShareTotal: Double {
-        trip.expenses.reduce(0.0) { $0 + $1.partner2ShareInEUR }
-    }
-
-    // Positive means Partner 2 owes Partner 1; Negative means Partner 1 owes Partner 2
     private var netBalance: Double {
-        partner1PaidEUR - partner1ShareTotal
+        viewModel.netBalance(for: trip)
     }
 
     private var expensesByCategory: [(category: ExpenseCategory, total: Double)] {
-        let grouped = Dictionary(grouping: trip.expenses, by: { $0.category })
-        return ExpenseCategory.allCases.compactMap { cat in
-            let total = (grouped[cat] ?? []).reduce(0.0) { $0 + $1.amountInEUR }
-            return total > 0 ? (category: cat, total: total) : nil
-        }.sorted { $0.total > $1.total }
+        viewModel.expensesByCategory(for: trip)
     }
 
     public var body: some View {
@@ -240,131 +227,5 @@ public struct TripExpensesView: View {
         .sheet(isPresented: $showingAddExpenseSheet) {
             AddExpenseSheet(trip: trip)
         }
-    }
-}
-
-public struct AddExpenseSheet: View {
-    @Bindable var trip: Trip
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var modelContext
-    @AppStorage("partner1_name") private var partner1Name: String = "Viajero 1"
-    @AppStorage("partner2_name") private var partner2Name: String = "Viajero 2"
-
-    @State private var title: String = ""
-    @State private var amountText: String = ""
-    @State private var currencyCode: String = "EUR"
-    @State private var exchangeRateText: String = "1.0"
-    @State private var category: ExpenseCategory = .food
-    @State private var paidByIndex: Int = 0
-    @State private var split: ExpenseSplit = .equal
-    @State private var notes: String = ""
-    @State private var date: Date = Date()
-
-    public var body: some View {
-        NavigationStack {
-            Form {
-                Section("Concepto e Importe") {
-                    TextField("Ej: Cena tradicional, Taxi al aeropuerto", text: $title)
-
-                    HStack {
-                        TextField("0.00", text: $amountText)
-                            .keyboardType(.decimalPad)
-                            .font(.title3.bold())
-
-                        Picker("Moneda", selection: $currencyCode) {
-                            Text("EUR (€)").tag("EUR")
-                            Text("USD ($)").tag("USD")
-                            Text("JPY (¥)").tag("JPY")
-                            Text("GBP (£)").tag("GBP")
-                            Text("CHF").tag("CHF")
-                        }
-                        .pickerStyle(.menu)
-                    }
-
-                    if currencyCode != "EUR" {
-                        HStack {
-                            Text("Tipo de cambio a EUR")
-                            Spacer()
-                            TextField("1.00", text: $exchangeRateText)
-                                .keyboardType(.decimalPad)
-                                .multilineTextAlignment(.trailing)
-                                .frame(width: 90)
-                        }
-                    }
-
-                    Picker("Categoría", selection: $category) {
-                        ForEach(ExpenseCategory.allCases, id: \.self) { cat in
-                            Label(cat.localizedTitle, systemImage: cat.iconName).tag(cat)
-                        }
-                    }
-                }
-
-                Section("División de Gastos") {
-                    Picker("¿Quién ha pagado?", selection: $paidByIndex) {
-                        Text(partner1Name).tag(0)
-                        Text(partner2Name).tag(1)
-                    }
-                    .pickerStyle(.segmented)
-
-                    Picker("Reparto", selection: $split) {
-                        ForEach(ExpenseSplit.allCases, id: \.self) { s in
-                            Text(s.localizedTitle).tag(s)
-                        }
-                    }
-                }
-
-                Section("Detalles Opcionales") {
-                    DatePicker("Fecha", selection: $date, displayedComponents: .date)
-                    TextField("Notas adicionales o enlaces", text: $notes, axis: .vertical)
-                        .lineLimit(2...4)
-                }
-            }
-            .navigationTitle("Nuevo Gasto")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancelar") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Guardar") {
-                        saveExpense()
-                    }
-                    .disabled(!isExpenseFormValid)
-                }
-            }
-        }
-    }
-
-    private var parsedExchangeRate: Double {
-        if currencyCode == "EUR" { return 1.0 }
-        return Double(exchangeRateText.replacingOccurrences(of: ",", with: ".")) ?? 0.0
-    }
-
-    private var isExpenseFormValid: Bool {
-        let validTitle = !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        let validAmount = (Double(amountText.replacingOccurrences(of: ",", with: ".")) ?? 0) > 0
-        let validRate = parsedExchangeRate > 0
-        return validTitle && validAmount && validRate
-    }
-
-    private func saveExpense() {
-        let cleanAmount = Double(amountText.replacingOccurrences(of: ",", with: ".")) ?? 0.0
-        guard cleanAmount > 0, parsedExchangeRate > 0 else { return }
-        let newExpense = TripExpense(
-            title: title.trimmingCharacters(in: .whitespacesAndNewlines),
-            amount: cleanAmount,
-            currencyCode: currencyCode,
-            exchangeRateToEUR: parsedExchangeRate,
-            category: category,
-            paidByPartnerIndex: paidByIndex,
-            split: split,
-            date: date,
-            notes: notes.isEmpty ? nil : notes,
-            trip: trip
-        )
-        trip.expenses.append(newExpense)
-        modelContext.insert(newExpense)
-        try? modelContext.save()
-        dismiss()
     }
 }

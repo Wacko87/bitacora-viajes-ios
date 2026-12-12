@@ -8,6 +8,7 @@ public struct AddArtifactView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dependencies) private var dependencies
     @Query(sort: \Trip.startDate, order: .reverse) private var availableTrips: [Trip]
 
     @State private var category: ArtifactCategory
@@ -115,7 +116,7 @@ public struct AddArtifactView: View {
                     .onChange(of: frontPhotoItem) { _, newItem in
                         Task {
                             if let data = try? await newItem?.loadTransferable(type: Data.self) {
-                                let optimized = ImageOptimizerService.shared.downsampleCoinPNG(imageData: data, maxDimension: 600) ?? data
+                                let optimized = dependencies.imageOptimizer.downsampleCoinPNG(imageData: data, maxDimension: 600) ?? data
                                 imageFrontData = optimized
                             }
                         }
@@ -139,7 +140,7 @@ public struct AddArtifactView: View {
                     .onChange(of: backPhotoItem) { _, newItem in
                         Task {
                             if let data = try? await newItem?.loadTransferable(type: Data.self) {
-                                let optimized = ImageOptimizerService.shared.downsampleCoinPNG(imageData: data, maxDimension: 600) ?? data
+                                let optimized = dependencies.imageOptimizer.downsampleCoinPNG(imageData: data, maxDimension: 600) ?? data
                                 imageBackData = optimized
                             }
                         }
@@ -196,12 +197,9 @@ public struct AddArtifactView: View {
             trip: matchedTrip
         )
 
-        modelContext.insert(artifact)
-        if let trip = matchedTrip {
-            trip.artifacts.append(artifact)
-        }
+        try? dependencies.repository.addArtifact(artifact, to: matchedTrip, in: modelContext)
 
-        HapticManager.shared.notification(.success)
+        dependencies.haptics.notification(.success)
         dismiss()
     }
 }

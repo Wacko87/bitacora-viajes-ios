@@ -4,6 +4,7 @@ import SwiftData
 public struct TripDetailView: View {
     @Bindable public var trip: Trip
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dependencies) private var dependencies
 
     @State private var selectedTab: Int = 0
     @State private var showingAddLogSheet: Bool = false
@@ -78,10 +79,10 @@ public struct TripDetailView: View {
 
                     Button {
                         Task {
-                            if TripLiveActivityManager.shared.isActivityActive {
-                                await TripLiveActivityManager.shared.endAllActivities()
+                            if dependencies.liveActivity.isActivityActive {
+                                await dependencies.liveActivity.endAllActivities()
                             } else {
-                                await TripLiveActivityManager.shared.startActivity(
+                                await dependencies.liveActivity.startActivity(
                                     title: trip.title,
                                     countryCode: trip.countryCode,
                                     city: trip.city,
@@ -93,7 +94,7 @@ public struct TripDetailView: View {
                         }
                     } label: {
                         Label(
-                            TripLiveActivityManager.shared.isActivityActive ? "Detener Dynamic Island" : "Iniciar en Dynamic Island",
+                            dependencies.liveActivity.isActivityActive ? "Detener Dynamic Island" : "Iniciar en Dynamic Island",
                             systemImage: "dot.radiowaves.left.and.right"
                         )
                     }
@@ -123,7 +124,7 @@ public struct TripDetailView: View {
     private var headerBanner: some View {
         VStack(alignment: .leading, spacing: 12) {
             ZStack(alignment: .bottomLeading) {
-                if let uiImage = ImageCache.shared.image(for: trip.coverImageData, cacheKey: "trip_cover_\(trip.id.uuidString)") {
+                if let uiImage = dependencies.imageCache.image(for: trip.coverImageData, cacheKey: "trip_cover_\(trip.id.uuidString)") {
                     Image(uiImage: uiImage)
                         .resizable()
                         .scaledToFill()
@@ -199,7 +200,7 @@ public struct TripDetailView: View {
                     .font(.system(size: 16, weight: .bold))
                 Spacer()
                 Button {
-                    HapticManager.shared.impact(.light)
+                    dependencies.haptics.impact(.light)
                     showingAddLogSheet = true
                 } label: {
                     Label("Añadir Jornada", systemImage: "plus")
@@ -384,30 +385,8 @@ public struct TripDetailView: View {
     private func refreshWeather() async {
         isRefreshingWeather = true
         defer { isRefreshingWeather = false }
-        let result = await WeatherService.shared.fetchWeather(
-            forCity: trip.city,
-            countryCode: trip.countryCode,
-            startDate: trip.startDate,
-            endDate: trip.endDate
-        )
-        trip.tempMin = result.tempMin
-        trip.tempMax = result.tempMax
-        HapticManager.shared.notification(.success)
-    }
-}
-
-public extension Color {
-    init?(hex: String) {
-        var cleanHex = hex.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        if cleanHex.hasPrefix("#") {
-            cleanHex.remove(at: cleanHex.startIndex)
-        }
-        guard cleanHex.count == 6, let rgbValue = UInt64(cleanHex, radix: 16) else {
-            return nil
-        }
-        let r = Double((rgbValue & 0xFF0000) >> 16) / 255.0
-        let g = Double((rgbValue & 0x00FF00) >> 8) / 255.0
-        let b = Double(rgbValue & 0x0000FF) / 255.0
-        self.init(red: r, green: g, blue: b)
+        let vm = TripsViewModel(weatherService: dependencies.weather)
+        await vm.refreshWeather(for: trip)
+        dependencies.haptics.notification(.success)
     }
 }

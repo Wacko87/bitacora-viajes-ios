@@ -40,6 +40,7 @@ struct BitacoraViajesApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(storageWarning: storageFallbackMessage)
+                .environment(\.dependencies, .live)
         }
         .modelContainer(container)
     }

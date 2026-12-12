@@ -5,6 +5,7 @@ import PhotosUI
 public struct AddEditTripView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dependencies) private var dependencies
 
     @State private var title: String = ""
     @State private var selectedCountry: CountryInfo = CountryCatalog.find(code: "JP")
@@ -76,7 +77,7 @@ public struct AddEditTripView: View {
                     .onChange(of: selectedPhotoItem) { _, newItem in
                         Task {
                             if let rawData = try? await newItem?.loadTransferable(type: Data.self) {
-                                let optimized = ImageOptimizerService.shared.downsample(imageData: rawData, maxDimension: 1920) ?? rawData
+                                let optimized = dependencies.imageOptimizer.downsample(imageData: rawData, maxDimension: 1920) ?? rawData
                                 coverImageData = optimized
                             }
                         }
@@ -141,19 +142,13 @@ public struct AddEditTripView: View {
             costNotes: costNotes.isEmpty ? nil : costNotes
         )
 
-        modelContext.insert(trip)
-        HapticManager.shared.notification(.success)
+        try? dependencies.repository.addTrip(trip, in: modelContext)
+        dependencies.haptics.notification(.success)
 
         // Asynchronously fetch initial weather
         Task {
-            let weather = await WeatherService.shared.fetchWeather(
-                forCity: trip.city,
-                countryCode: trip.countryCode,
-                startDate: trip.startDate,
-                endDate: trip.endDate
-            )
-            trip.tempMin = weather.tempMin
-            trip.tempMax = weather.tempMax
+            let vm = TripsViewModel(weatherService: dependencies.weather)
+            await vm.refreshWeather(for: trip)
         }
 
         dismiss()

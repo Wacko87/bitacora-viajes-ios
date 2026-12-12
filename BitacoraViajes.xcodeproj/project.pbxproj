@@ -8,13 +8,16 @@
 
 /* Begin PBXBuildFile section */
 		0106E5E7E1CF5EB2A5C8F1A0 /* StatCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 155C5F46771DEF72EEEDFA10 /* StatCardView.swift */; };
+		042BAF3BFED045B9B115D757 /* TripWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5565C4AA70350D843EF6D04C /* TripWidgets.swift */; };
 		0C959BDEA5AB9EB95277F1E8 /* CirculatingPiece.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABB4C6F38E0D490044B7F884 /* CirculatingPiece.swift */; };
+		0DAFDD3F47BD3C5C61E8D47F /* TripExpensesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C56655534470254F224F3EC /* TripExpensesViewModel.swift */; };
 		157605DEC1573B472018644A /* VaultBackupService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 714060A1141CE896AB1C5FC5 /* VaultBackupService.swift */; };
 		17997CDB3BA8E484958F9190 /* TripExpensesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB1DFBFDB7C295B18C4C92A4 /* TripExpensesView.swift */; };
 		17C417CD8E6EC4DD17BDECB2 /* NumismaticCabinetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04EB6F92230C7CDD030F07AE /* NumismaticCabinetView.swift */; };
 		19025753277D79F310CE61A9 /* TripExpense.swift in Sources */ = {isa = PBXBuildFile; fileRef = 852CDB41D1802171044EE130 /* TripExpense.swift */; };
 		1935DBB6C57B97DD52BE444E /* CountryCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C87F80E4EFD5A72C8E30FA5 /* CountryCatalog.swift */; };
 		1962CA5C4A96886059E387B1 /* TripLiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF8E6EE60AAAFD14BD2F5C6F /* TripLiveActivityManager.swift */; };
+		1BE995844B337DCC2A801E73 /* TripActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CED746396694D9917DA382C /* TripActivityAttributes.swift */; };
 		1DFE85D083EC2B5D6F10D7C2 /* PassportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C696FE45DB5FB09A4607BD0 /* PassportViewModel.swift */; };
 		25F1ECCEBA9ECAF6E40A6132 /* PartnerProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82AD16B75428AC52A662B015 /* PartnerProfile.swift */; };
 		3D84AF804E574BB279D3A870 /* TripsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F19B619E6085AD9670A1DBD /* TripsListView.swift */; };
@@ -25,6 +28,7 @@
 		47AA3B25136706CA66CDEEFA /* VitrinaViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B21F79CAF63CA39EBEE01E4 /* VitrinaViewModel.swift */; };
 		4E28A5E1A4E6BED013D07E28 /* CountryPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD41B0CC69118C82731BB319 /* CountryPickerView.swift */; };
 		507A640A2EE141088066EFD9 /* TripAppEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1AD0C1635C0455E9D24B8E6 /* TripAppEntity.swift */; };
+		57173AAEF21724C963C804C4 /* TripWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EB6AAFBE325D4CC85A3B3E0C /* TripWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5B69E28446F193DCEFC2F6A0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5F1E399FFA61A2D869F889B9 /* Assets.xcassets */; };
 		5CAF7D1422C0A842E59585C8 /* BitacoraIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1F547E3E203ECD74DCFF51A /* BitacoraIntents.swift */; };
 		5E36590BD4F482B8920D58D3 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D9244DA9C992A84F690F997 /* ContentView.swift */; };
@@ -34,14 +38,17 @@
 		6DCDD9A890A9122E8574F6CB /* TripsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CEB4B8D51BA9AD72A4FF195 /* TripsViewModel.swift */; };
 		6E1DB8E5C6F26EAC8CED05F2 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D47759D1E7DD16EE5F34A5B1 /* WeatherService.swift */; };
 		6E6F735DE43B2A6D98A5D988 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DAFFD801F53817D4DE519E5 /* OnboardingView.swift */; };
+		70DC2CC35BAE5C29960E58AE /* AppDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4057A8D18B61D01072B37F7E /* AppDependencies.swift */; };
 		7223CE14F843D963D1888C29 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CFD4227845E12673D3C82194 /* PrivacyInfo.xcprivacy */; };
 		74B7F0B590DCCFF179729F2B /* CoinScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F776BEFDBAABE5B70AE6E85A /* CoinScannerView.swift */; };
+		751D94636F30227B1C04187C /* AddExpenseSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7CA6AED0730FF6F8E7E9BC1 /* AddExpenseSheet.swift */; };
 		77F0CEB2C1536B4220BBBC95 /* CoinFlipCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFDB7066331F2FC9DC78DC5A /* CoinFlipCard.swift */; };
 		7F1299941D249BBD71AD7F06 /* AddEditTripView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D4EA2E1301A98F56D9697A1 /* AddEditTripView.swift */; };
 		88E66464FA8018165F793B70 /* TripLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17EA811BA4590A12D2AB24AC /* TripLog.swift */; };
 		9C1708B9D0AEF651187B71F0 /* PassportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B837A4468CAEE964B34B90CC /* PassportView.swift */; };
 		A6237E39985A8CB97FD0ECCB /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5FAFF8A41217CFBC53C6F9 /* SettingsView.swift */; };
 		A72696E4645B99D9BD01BB58 /* AddArtifactView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90F849B0970ED47A268385D1 /* AddArtifactView.swift */; };
+		A900BF08655107E459D62620 /* BitacoraRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAF1EEC94A34DAF1E86CA7BF /* BitacoraRepository.swift */; };
 		AA3AACE48B02499F91D6F517 /* NumismaticsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8976A12D6E3F276C0116A2F /* NumismaticsViewModel.swift */; };
 		AA8AE5A78DD06FAB20332B0A /* CountryFlagView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0684357EE49E3616006C9A78 /* CountryFlagView.swift */; };
 		B92CAE067826BB2A637888A7 /* ProfileSettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1E1B36AAF5DB8DA0DBD1C68 /* ProfileSettingsViewModel.swift */; };
@@ -59,9 +66,17 @@
 		EDBEB229471DAF509AFF41FC /* AddTripLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44364519CF985ADD20ECDD45 /* AddTripLogView.swift */; };
 		F5C2D096D39E81E8F079DE55 /* CoinScannerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03F9430B0E799CE1CDCB1DC7 /* CoinScannerService.swift */; };
 		FE41A735324B8A2F5B4EBF9E /* BiometricAuthService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F7B8BF11434CFFC5E87432E /* BiometricAuthService.swift */; };
+		FED09FE57CFB24F4CC70CF4D /* Color+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28D17339E44155A8B64248D7 /* Color+Hex.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		18060B6D0815C01F7E32C565 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 322C46DF87C550A6EBAB415A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 814EE8DE2E7F300C09EAA8F1;
+			remoteInfo = TripWidgetsExtension;
+		};
 		183C450F7B25901CCB15C3DD /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 322C46DF87C550A6EBAB415A /* Project object */;
@@ -70,6 +85,20 @@
 			remoteInfo = BitacoraViajes;
 		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		0DE2696491FF715163EC29D4 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				57173AAEF21724C963C804C4 /* TripWidgetsExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		02A2F27A64312416F8C45B59 /* BitacoraViajes.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BitacoraViajes.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -80,14 +109,17 @@
 		17EA811BA4590A12D2AB24AC /* TripLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripLog.swift; sourceTree = "<group>"; };
 		1F19B619E6085AD9670A1DBD /* TripsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripsListView.swift; sourceTree = "<group>"; };
 		1F616C38D2A3CD5C9264D588 /* ImageCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCache.swift; sourceTree = "<group>"; };
+		28D17339E44155A8B64248D7 /* Color+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Hex.swift"; sourceTree = "<group>"; };
 		2CEB4B8D51BA9AD72A4FF195 /* TripsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripsViewModel.swift; sourceTree = "<group>"; };
 		2CED746396694D9917DA382C /* TripActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripActivityAttributes.swift; sourceTree = "<group>"; };
 		2F7B8BF11434CFFC5E87432E /* BiometricAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricAuthService.swift; sourceTree = "<group>"; };
 		360E292E7CCDB60E9071B8D3 /* APISyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APISyncService.swift; sourceTree = "<group>"; };
 		3C45442BD6506FE095151EBC /* ImageOptimizerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageOptimizerService.swift; sourceTree = "<group>"; };
+		4057A8D18B61D01072B37F7E /* AppDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependencies.swift; sourceTree = "<group>"; };
 		44364519CF985ADD20ECDD45 /* AddTripLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTripLogView.swift; sourceTree = "<group>"; };
 		4C696FE45DB5FB09A4607BD0 /* PassportViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassportViewModel.swift; sourceTree = "<group>"; };
 		4D5FAFF8A41217CFBC53C6F9 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		5565C4AA70350D843EF6D04C /* TripWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripWidgets.swift; sourceTree = "<group>"; };
 		5B9F2A4340760C4B441271C1 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
 		5DAFFD801F53817D4DE519E5 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		5F1E399FFA61A2D869F889B9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -97,6 +129,7 @@
 		7A305C8032336E147458D613 /* BitacoraViajesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BitacoraViajesApp.swift; sourceTree = "<group>"; };
 		7B21F79CAF63CA39EBEE01E4 /* VitrinaViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VitrinaViewModel.swift; sourceTree = "<group>"; };
 		7C1BD82A8F7946453C79D78D /* HapticManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HapticManager.swift; sourceTree = "<group>"; };
+		7C56655534470254F224F3EC /* TripExpensesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripExpensesViewModel.swift; sourceTree = "<group>"; };
 		7D4EA2E1301A98F56D9697A1 /* AddEditTripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddEditTripView.swift; sourceTree = "<group>"; };
 		82AD16B75428AC52A662B015 /* PartnerProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartnerProfile.swift; sourceTree = "<group>"; };
 		852CDB41D1802171044EE130 /* TripExpense.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripExpense.swift; sourceTree = "<group>"; };
@@ -112,6 +145,7 @@
 		B8F64164160766218F6509FE /* TripBookExportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripBookExportView.swift; sourceTree = "<group>"; };
 		B8F7B9BD2C5A357DC6CC9167 /* Tips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tips.swift; sourceTree = "<group>"; };
 		C2A8A8B61D974FA1F9590F97 /* Artifact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Artifact.swift; sourceTree = "<group>"; };
+		CAF1EEC94A34DAF1E86CA7BF /* BitacoraRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BitacoraRepository.swift; sourceTree = "<group>"; };
 		CFD4227845E12673D3C82194 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		D47759D1E7DD16EE5F34A5B1 /* WeatherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherService.swift; sourceTree = "<group>"; };
 		DE6494C79BBA6E757278BB17 /* Trip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Trip.swift; sourceTree = "<group>"; };
@@ -119,7 +153,9 @@
 		E1F547E3E203ECD74DCFF51A /* BitacoraIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BitacoraIntents.swift; sourceTree = "<group>"; };
 		E561D7D38B431A4A3A33259B /* BitacoraViajesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BitacoraViajesTests.swift; sourceTree = "<group>"; };
 		E56CA8D8BE4DE49D44357903 /* TripPhoto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripPhoto.swift; sourceTree = "<group>"; };
+		E7CA6AED0730FF6F8E7E9BC1 /* AddExpenseSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddExpenseSheet.swift; sourceTree = "<group>"; };
 		E8976A12D6E3F276C0116A2F /* NumismaticsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumismaticsViewModel.swift; sourceTree = "<group>"; };
+		EB6AAFBE325D4CC85A3B3E0C /* TripWidgetsExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = TripWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED521B7624C59C1E01155518 /* BitacoraViajesTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = BitacoraViajesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EF8E6EE60AAAFD14BD2F5C6F /* TripLiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripLiveActivityManager.swift; sourceTree = "<group>"; };
 		F1AD0C1635C0455E9D24B8E6 /* TripAppEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripAppEntity.swift; sourceTree = "<group>"; };
@@ -189,6 +225,7 @@
 			children = (
 				0EEE9FB6C2CF672AE9D144B0 /* BitacoraViajes */,
 				86B07D0D29A7605E6964A117 /* BitacoraViajesTests */,
+				F9EBD60FB24FFEA4F2F77234 /* Widgets */,
 				F816F54214E835EE85342609 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -278,6 +315,7 @@
 				E8976A12D6E3F276C0116A2F /* NumismaticsViewModel.swift */,
 				4C696FE45DB5FB09A4607BD0 /* PassportViewModel.swift */,
 				E1E1B36AAF5DB8DA0DBD1C68 /* ProfileSettingsViewModel.swift */,
+				7C56655534470254F224F3EC /* TripExpensesViewModel.swift */,
 				2CEB4B8D51BA9AD72A4FF195 /* TripsViewModel.swift */,
 				7B21F79CAF63CA39EBEE01E4 /* VitrinaViewModel.swift */,
 			);
@@ -288,7 +326,9 @@
 			isa = PBXGroup;
 			children = (
 				360E292E7CCDB60E9071B8D3 /* APISyncService.swift */,
+				4057A8D18B61D01072B37F7E /* AppDependencies.swift */,
 				2F7B8BF11434CFFC5E87432E /* BiometricAuthService.swift */,
+				CAF1EEC94A34DAF1E86CA7BF /* BitacoraRepository.swift */,
 				03F9430B0E799CE1CDCB1DC7 /* CoinScannerService.swift */,
 				7C1BD82A8F7946453C79D78D /* HapticManager.swift */,
 				1F616C38D2A3CD5C9264D588 /* ImageCache.swift */,
@@ -305,6 +345,7 @@
 			isa = PBXGroup;
 			children = (
 				5F1E399FFA61A2D869F889B9 /* Assets.xcassets */,
+				28D17339E44155A8B64248D7 /* Color+Hex.swift */,
 				B82691A7E379ADDF75889E0D /* Localizable.xcstrings */,
 				CFD4227845E12673D3C82194 /* PrivacyInfo.xcprivacy */,
 				B8F7B9BD2C5A357DC6CC9167 /* Tips.swift */,
@@ -317,6 +358,7 @@
 			children = (
 				02A2F27A64312416F8C45B59 /* BitacoraViajes.app */,
 				ED521B7624C59C1E01155518 /* BitacoraViajesTests.xctest */,
+				EB6AAFBE325D4CC85A3B3E0C /* TripWidgetsExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -325,12 +367,22 @@
 			isa = PBXGroup;
 			children = (
 				7D4EA2E1301A98F56D9697A1 /* AddEditTripView.swift */,
+				E7CA6AED0730FF6F8E7E9BC1 /* AddExpenseSheet.swift */,
 				44364519CF985ADD20ECDD45 /* AddTripLogView.swift */,
 				9722E0B543264E082A55B7CF /* TripDetailView.swift */,
 				FB1DFBFDB7C295B18C4C92A4 /* TripExpensesView.swift */,
 				1F19B619E6085AD9670A1DBD /* TripsListView.swift */,
 			);
 			path = Trips;
+			sourceTree = "<group>";
+		};
+		F9EBD60FB24FFEA4F2F77234 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				5565C4AA70350D843EF6D04C /* TripWidgets.swift */,
+			);
+			name = Widgets;
+			path = BitacoraViajes/Widgets;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -354,16 +406,35 @@
 			productReference = ED521B7624C59C1E01155518 /* BitacoraViajesTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		814EE8DE2E7F300C09EAA8F1 /* TripWidgetsExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EFC11F7F5DC585C75B5D9BBF /* Build configuration list for PBXNativeTarget "TripWidgetsExtension" */;
+			buildPhases = (
+				1F709407766A37E3CD05D2A9 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TripWidgetsExtension;
+			packageProductDependencies = (
+			);
+			productName = TripWidgetsExtension;
+			productReference = EB6AAFBE325D4CC85A3B3E0C /* TripWidgetsExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		82B6EB713E6BFE3D01381380 /* BitacoraViajes */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6911DB9D7037CCC796A9B5E3 /* Build configuration list for PBXNativeTarget "BitacoraViajes" */;
 			buildPhases = (
 				BA5F3E7547F32A0FC50ACE4B /* Sources */,
 				7F323D7B29D4405AB3A8B082 /* Resources */,
+				0DE2696491FF715163EC29D4 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				57FBD95897A483A658D9EE4D /* PBXTargetDependency */,
 			);
 			name = BitacoraViajes;
 			packageProductDependencies = (
@@ -399,6 +470,7 @@
 			projectRoot = "";
 			targets = (
 				82B6EB713E6BFE3D01381380 /* BitacoraViajes */,
+				814EE8DE2E7F300C09EAA8F1 /* TripWidgetsExtension */,
 				12F5D7EA9E3560D0595E74F3 /* BitacoraViajesTests */,
 			);
 		};
@@ -418,6 +490,15 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		1F709407766A37E3CD05D2A9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1BE995844B337DCC2A801E73 /* TripActivityAttributes.swift in Sources */,
+				042BAF3BFED045B9B115D757 /* TripWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		2685BEBC86E3B35D71126A70 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -433,15 +514,19 @@
 				BD0CFD2F5279B0FF0218760B /* APISyncService.swift in Sources */,
 				A72696E4645B99D9BD01BB58 /* AddArtifactView.swift in Sources */,
 				7F1299941D249BBD71AD7F06 /* AddEditTripView.swift in Sources */,
+				751D94636F30227B1C04187C /* AddExpenseSheet.swift in Sources */,
 				EDBEB229471DAF509AFF41FC /* AddTripLogView.swift in Sources */,
+				70DC2CC35BAE5C29960E58AE /* AppDependencies.swift in Sources */,
 				64A96EC5585691EEEF6A79BE /* Artifact.swift in Sources */,
 				FE41A735324B8A2F5B4EBF9E /* BiometricAuthService.swift in Sources */,
 				5CAF7D1422C0A842E59585C8 /* BitacoraIntents.swift in Sources */,
+				A900BF08655107E459D62620 /* BitacoraRepository.swift in Sources */,
 				3F8F4BA45F3F1E1A03DE5712 /* BitacoraViajesApp.swift in Sources */,
 				0C959BDEA5AB9EB95277F1E8 /* CirculatingPiece.swift in Sources */,
 				77F0CEB2C1536B4220BBBC95 /* CoinFlipCard.swift in Sources */,
 				F5C2D096D39E81E8F079DE55 /* CoinScannerService.swift in Sources */,
 				74B7F0B590DCCFF179729F2B /* CoinScannerView.swift in Sources */,
+				FED09FE57CFB24F4CC70CF4D /* Color+Hex.swift in Sources */,
 				5E36590BD4F482B8920D58D3 /* ContentView.swift in Sources */,
 				1935DBB6C57B97DD52BE444E /* CountryCatalog.swift in Sources */,
 				AA8AE5A78DD06FAB20332B0A /* CountryFlagView.swift in Sources */,
@@ -469,6 +554,7 @@
 				EDA05905793FC2CB3474026C /* TripDetailView.swift in Sources */,
 				19025753277D79F310CE61A9 /* TripExpense.swift in Sources */,
 				17997CDB3BA8E484958F9190 /* TripExpensesView.swift in Sources */,
+				0DAFDD3F47BD3C5C61E8D47F /* TripExpensesViewModel.swift in Sources */,
 				1962CA5C4A96886059E387B1 /* TripLiveActivityManager.swift in Sources */,
 				88E66464FA8018165F793B70 /* TripLog.swift in Sources */,
 				41CC7419990124BB559C225D /* TripPhoto.swift in Sources */,
@@ -484,6 +570,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		57FBD95897A483A658D9EE4D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 814EE8DE2E7F300C09EAA8F1 /* TripWidgetsExtension */;
+			targetProxy = 18060B6D0815C01F7E32C565 /* PBXContainerItemProxy */;
+		};
 		F354A65B1881053A9C835097 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 82B6EB713E6BFE3D01381380 /* BitacoraViajes */;
@@ -510,6 +601,21 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
+		};
+		220BEC8C0EFF5ED7EED4CBF6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BitacoraViajes/Widgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.bitacoraviajes.app.widgets;
+				PRODUCT_NAME = TripWidgetsExtension;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
 		};
 		55709D4924B7511471683766 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -583,6 +689,21 @@
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BitacoraViajes.app/BitacoraViajes";
+			};
+			name = Debug;
+		};
+		AEEB14CCCE12B3EBDE4056DC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BitacoraViajes/Widgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.bitacoraviajes.app.widgets;
+				PRODUCT_NAME = TripWidgetsExtension;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -713,6 +834,15 @@
 			buildConfigurations = (
 				BDC3B79A0D2C18B8CF4444B6 /* Debug */,
 				55709D4924B7511471683766 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EFC11F7F5DC585C75B5D9BBF /* Build configuration list for PBXNativeTarget "TripWidgetsExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AEEB14CCCE12B3EBDE4056DC /* Debug */,
+				220BEC8C0EFF5ED7EED4CBF6 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

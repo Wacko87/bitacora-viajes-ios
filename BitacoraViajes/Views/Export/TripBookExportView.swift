@@ -7,6 +7,7 @@ public struct TripBookExportView: View {
     public let partner2: PartnerProfile
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dependencies) private var dependencies
     @State private var pdfData: Data? = nil
 
     public init(trip: Trip, partner1: PartnerProfile, partner2: PartnerProfile) {
@@ -47,7 +48,7 @@ public struct TripBookExportView: View {
                 }
             }
             .task {
-                self.pdfData = PDFExportService.shared.generateTripBook(
+                self.pdfData = dependencies.pdfExport.generateTripBook(
                     trip: trip,
                     partner1: partner1,
                     partner2: partner2

@@ -3,6 +3,7 @@ import SwiftUI
 public struct CountryPickerView: View {
     @Binding public var selectedCountry: CountryInfo
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dependencies) private var dependencies
 
     @State private var searchText: String = ""
 
@@ -24,7 +25,7 @@ public struct CountryPickerView: View {
         NavigationStack {
             List(filteredCountries) { country in
                 Button {
-                    HapticManager.shared.impact(.light)
+                    dependencies.haptics.impact(.light)
                     selectedCountry = country
                     dismiss()
                 } label: {

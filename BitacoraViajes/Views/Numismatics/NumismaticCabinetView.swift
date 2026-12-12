@@ -4,6 +4,7 @@ import TipKit
 
 public struct NumismaticCabinetView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dependencies) private var dependencies
     @Query private var allArtifacts: [Artifact]
 
     @State private var viewModel = NumismaticsViewModel()
@@ -36,7 +37,7 @@ public struct NumismaticCabinetView: View {
                                 CoinFlipCard(artifact: artifact, cardSize: 160)
                                     .contextMenu {
                                         Button(role: .destructive) {
-                                            modelContext.delete(artifact)
+                                            try? dependencies.repository.deleteArtifact(artifact, in: modelContext)
                                         } label: {
                                             Label("Eliminar Pieza", systemImage: "trash")
                                         }
@@ -54,7 +55,7 @@ public struct NumismaticCabinetView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        HapticManager.shared.impact(.light)
+                        dependencies.haptics.impact(.light)
                         showingAddSheet = true
                     } label: {
                         Image(systemName: "plus.circle.fill")
@@ -82,7 +83,7 @@ public struct NumismaticCabinetView: View {
     private func chip(title: String, category: ArtifactCategory?) -> some View {
         let isSelected = viewModel.selectedCategory == category
         return Button {
-            HapticManager.shared.impact(.light)
+            dependencies.haptics.impact(.light)
             withAnimation {
                 viewModel.selectedCategory = category
             }

@@ -3,6 +3,7 @@ import SwiftData
 
 public struct TripsListView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dependencies) private var dependencies
     @Query(sort: \Trip.startDate, order: .reverse) private var allTrips: [Trip]
 
     @State private var viewModel = TripsViewModel()
@@ -51,7 +52,7 @@ public struct TripsListView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        HapticManager.shared.impact(.light)
+                        dependencies.haptics.impact(.light)
                         showingAddSheet = true
                     } label: {
                         Image(systemName: "plus.circle.fill")
@@ -82,7 +83,7 @@ public struct TripsListView: View {
     private func chipButton(title: String, status: TripStatus?) -> some View {
         let isSelected = viewModel.selectedFilter == status
         return Button {
-            HapticManager.shared.impact(.light)
+            dependencies.haptics.impact(.light)
             withAnimation(.easeInOut(duration: 0.2)) {
                 viewModel.selectedFilter = status
             }
@@ -115,18 +116,19 @@ public struct TripsListView: View {
     }
 
     private func deleteTrip(_ trip: Trip) {
-        HapticManager.shared.notification(.warning)
-        modelContext.delete(trip)
+        dependencies.haptics.notification(.warning)
+        try? dependencies.repository.deleteTrip(trip, in: modelContext)
     }
 }
 
 public struct TripCardView: View {
     public let trip: Trip
+    @Environment(\.dependencies) private var dependencies
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topTrailing) {
-                if let uiImage = ImageCache.shared.image(for: trip.coverImageData, cacheKey: "trip_cover_\(trip.id.uuidString)") {
+                if let uiImage = dependencies.imageCache.image(for: trip.coverImageData, cacheKey: "trip_cover_\(trip.id.uuidString)") {
                     Image(uiImage: uiImage)
                         .resizable()
                         .scaledToFill()

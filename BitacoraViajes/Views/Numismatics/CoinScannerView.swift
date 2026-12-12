@@ -3,6 +3,7 @@ import PhotosUI
 
 public struct CoinScannerView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dependencies) private var dependencies
     public let onCoinCaptured: (Data) -> Void
 
     @State private var selectedPhotoItem: PhotosPickerItem? = nil
@@ -91,7 +92,7 @@ public struct CoinScannerView: View {
 
                     if let processedImage, let pngData = processedImage.pngData() {
                         Button {
-                            HapticManager.shared.notification(.success)
+                            dependencies.haptics.notification(.success)
                             onCoinCaptured(pngData)
                             dismiss()
                         } label: {
@@ -123,10 +124,10 @@ public struct CoinScannerView: View {
                        let uiImage = UIImage(data: data) {
                         rawImage = uiImage
                         // Process in background
-                        let isolated = CoinScannerService.shared.isolateCircularCoin(from: uiImage) ?? uiImage
-                        let enhanced = CoinScannerService.shared.enhanceNumismaticRelief(image: isolated) ?? isolated
+                        let isolated = dependencies.coinScanner.isolateCircularCoin(from: uiImage) ?? uiImage
+                        let enhanced = dependencies.coinScanner.enhanceNumismaticRelief(image: isolated) ?? isolated
                         processedImage = enhanced
-                        HapticManager.shared.impact(.medium)
+                        dependencies.haptics.impact(.medium)
                     }
                     isProcessing = false
                 }

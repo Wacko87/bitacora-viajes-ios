@@ -3,7 +3,7 @@ import LocalAuthentication
 import OSLog
 
 @MainActor
-public final class BiometricAuthService {
+public final class BiometricAuthService: Sendable {
     public static let shared = BiometricAuthService()
 
     private let logger = Logger(subsystem: "com.bitacoraviajes.app", category: "Security")

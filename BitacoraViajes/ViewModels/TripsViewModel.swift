@@ -10,7 +10,11 @@ public final class TripsViewModel {
     public var isCreatingTrip: Bool = false
     public var isRefreshingWeather: Bool = false
 
-    public init() {}
+    private let weatherService: any WeatherServicing
+
+    public init(weatherService: any WeatherServicing = WeatherService.shared) {
+        self.weatherService = weatherService
+    }
 
     public func filteredTrips(_ trips: [Trip]) -> [Trip] {
         trips.filter { trip in
@@ -39,7 +43,7 @@ public final class TripsViewModel {
         isRefreshingWeather = true
         defer { isRefreshingWeather = false }
 
-        let result = await WeatherService.shared.fetchWeather(
+        let result = await weatherService.fetchWeather(
             forCity: trip.city,
             countryCode: trip.countryCode,
             startDate: trip.startDate,

@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import SwiftData
 @testable import BitacoraViajes
 
 struct BitacoraViajesTests {
@@ -203,5 +204,99 @@ struct BitacoraViajesTests {
         BiometricAuthService.shared.isBiometricsEnabled = true
         #expect(UserDefaults.standard.object(forKey: "bitacora_biometrics_enabled") == nil)
         #expect(BiometricAuthService.shared.isBiometricsEnabled == true)
+    }
+
+    @Test @MainActor func testTripsViewModelUsesInjectedWeatherService() async {
+        struct MockWeatherService: WeatherServicing {
+            func fetchWeather(forCity city: String?, countryCode: String, startDate: Date, endDate: Date) async -> WeatherResult {
+                WeatherResult(tempMin: 11.5, tempMax: 24.0)
+            }
+        }
+
+        let trip = Trip(title: "Test Tokio", countryCode: "JP", city: "Tokio")
+        let vm = TripsViewModel(weatherService: MockWeatherService())
+        await vm.refreshWeather(for: trip)
+
+        #expect(trip.tempMin == 11.5)
+        #expect(trip.tempMax == 24.0)
+    }
+
+    @Test @MainActor func testProfileSettingsViewModelUsesInjectedAPISyncService() async {
+        actor MockAPISyncService: APISyncServicing {
+            var stored = ServerConfig(serverURL: "https://mock.example.com", apiPin: "9999", isEnabled: true)
+            func loadConfig() async -> ServerConfig { stored }
+            func saveConfig(_ config: ServerConfig) async { stored = config }
+            func checkRateLimit() async -> (allowed: Bool, message: String) { (true, "OK") }
+            func testConnection(url: String, pin: String) async -> (success: Bool, message: String) {
+                (true, "Mock OK: \(url)")
+            }
+        }
+
+        let mock = MockAPISyncService()
+        let vm = ProfileSettingsViewModel(apiSyncService: mock)
+        await vm.loadSettings()
+        #expect(vm.serverConfig.serverURL == "https://mock.example.com")
+
+        await vm.testServerConnection()
+        #expect(vm.connectionTestMessage == "✅ Mock OK: https://mock.example.com")
+    }
+
+    @Test @MainActor func testAppDependenciesAcceptsCustomServices() {
+        struct StubWeather: WeatherServicing {
+            func fetchWeather(forCity city: String?, countryCode: String, startDate: Date, endDate: Date) async -> WeatherResult {
+                WeatherResult(tempMin: 18.0, tempMax: 25.0)
+            }
+        }
+
+        let deps = AppDependencies(weather: StubWeather())
+        #expect(deps.weather is StubWeather)
+    }
+
+    @Test @MainActor func testTripExpensesViewModelValidationAndAnalytics() {
+        let vm = TripExpensesViewModel()
+        #expect(!vm.isExpenseFormValid(title: "   ", amountText: "10", currencyCode: "EUR", exchangeRateText: "1"))
+        #expect(!vm.isExpenseFormValid(title: "Cena", amountText: "0", currencyCode: "EUR", exchangeRateText: "1"))
+        #expect(!vm.isExpenseFormValid(title: "Cena", amountText: "12,5", currencyCode: "JPY", exchangeRateText: "0"))
+        #expect(vm.isExpenseFormValid(title: "Cena", amountText: "12,5", currencyCode: "JPY", exchangeRateText: "0,0062"))
+
+        let trip = Trip(title: "Viaje Gastos", countryCode: "JP")
+        let exp = vm.makeValidatedExpense(
+            title: "Cena",
+            amountText: "100",
+            currencyCode: "EUR",
+            exchangeRateText: "1.0",
+            category: .food,
+            paidByPartnerIndex: 0,
+            split: .equal,
+            date: Date(),
+            notes: "",
+            trip: trip
+        )
+        #expect(exp != nil)
+        if let exp {
+            trip.expenses.append(exp)
+            #expect(vm.totalExpensesEUR(for: trip) == 100.0)
+            #expect(vm.netBalance(for: trip) == 50.0)
+        }
+    }
+
+    @Test @MainActor func testSwiftDataBitacoraRepositoryPersistsTripAndExpense() throws {
+        let schema = Schema([Trip.self, TripLog.self, Artifact.self, TripPhoto.self, TripExpense.self])
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        let container = try ModelContainer(for: schema, configurations: [config])
+        let context = ModelContext(container)
+        let repo = SwiftDataBitacoraRepository.shared
+
+        let trip = Trip(title: "Repo Test", countryCode: "ES")
+        try repo.addTrip(trip, in: context)
+        let expense = TripExpense(title: "Tren", amount: 40, currencyCode: "EUR", trip: trip)
+        try repo.addExpense(expense, to: trip, in: context)
+
+        let fetched = try context.fetch(FetchDescriptor<Trip>())
+        #expect(fetched.count == 1)
+        #expect(fetched.first?.expenses.count == 1)
+
+        try repo.deleteTrip(trip, in: context)
+        #expect(try context.fetchCount(FetchDescriptor<Trip>()) == 0)
     }
 }

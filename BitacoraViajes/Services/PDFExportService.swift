@@ -3,7 +3,7 @@ import PDFKit
 import UIKit
 
 @MainActor
-public final class PDFExportService {
+public final class PDFExportService: Sendable {
     public static let shared = PDFExportService()
 
     private init() {}

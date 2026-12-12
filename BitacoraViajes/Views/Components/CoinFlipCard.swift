@@ -5,6 +5,7 @@ public struct CoinFlipCard: View {
     public var cardSize: CGFloat = 170
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dependencies) private var dependencies
     @State private var isFlipped: Bool = false
     @State private var rotationDegrees: Double = 0
 
@@ -33,7 +34,7 @@ public struct CoinFlipCard: View {
                 perspective: 0.8
             )
             .onTapGesture {
-                HapticManager.shared.coinFlip()
+                dependencies.haptics.coinFlip()
                 if reduceMotion {
                     withAnimation(.easeInOut(duration: 0.25)) {
                         isFlipped.toggle()
@@ -83,7 +84,7 @@ public struct CoinFlipCard: View {
     @ViewBuilder
     private var frontView: some View {
         ZStack {
-            if let uiImage = ImageCache.shared.image(for: artifact.imageFrontData, cacheKey: "art_front_\(artifact.id.uuidString)") {
+            if let uiImage = dependencies.imageCache.image(for: artifact.imageFrontData, cacheKey: "art_front_\(artifact.id.uuidString)") {
                 if artifact.category == .coin {
                     Image(uiImage: uiImage)
                         .resizable()
@@ -108,7 +109,7 @@ public struct CoinFlipCard: View {
     @ViewBuilder
     private var backView: some View {
         ZStack {
-            if let uiImage = ImageCache.shared.image(for: artifact.imageBackData, cacheKey: "art_back_\(artifact.id.uuidString)") {
+            if let uiImage = dependencies.imageCache.image(for: artifact.imageBackData, cacheKey: "art_back_\(artifact.id.uuidString)") {
                 if artifact.category == .coin {
                     Image(uiImage: uiImage)
                         .resizable()
